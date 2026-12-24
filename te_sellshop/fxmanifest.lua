@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_sellshop'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_sellshop - merchants that buy items from players, framework-neutral through te_bridge'
 
 -- te_bridge: character, job, inventory, money, target, progress, notify, log, item prices. oxmysql: limits, sales,

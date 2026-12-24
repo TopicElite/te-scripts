@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_tablet'
 author 'TopicElite'
 description 'te_tablet - tablet with home screen, app store and apps of other resources (te_apps); framework through te_bridge'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: character, items (the tablet), jobs. oxmysql: the te_tablet_* tables, created on start.
 dependencies {

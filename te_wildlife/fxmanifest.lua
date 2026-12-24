@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_wildlife'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_wildlife - wild animals, hunting, game dealer, rangers and species protection'
 
 ui_page 'html/index.html'

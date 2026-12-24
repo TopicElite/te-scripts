@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_arena'
 author 'TopicElite'
 description 'te_arena - paintball lobbies, teams, rounds and stats for the map te_paintball_arena'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: character, messages, interaction (target), HUD, needs, inventory lock, invincibility, team
 -- radio (voice) and anti-cheat grace. oxmysql: statistics.

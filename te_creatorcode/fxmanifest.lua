@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_creatorcode'
 -- Written by mrenvi and TopicElite.
 author 'mrenvi, TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_creatorcode - creator codes for new players, managed in the TE Admin Panel'
 
 -- te_bridge: character, money, items, vehicles, messages, play time, immigration. oxmysql: the tables.

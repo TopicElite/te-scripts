@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_paintball_arena'
 author 'TopicElite'
 description 'te_paintball_arena - map: paintball arena under the Kortz Center, played with te_arena'
-version '0.1.0'
+version '1.0.0'
 
 this_is_a_map 'yes'
 

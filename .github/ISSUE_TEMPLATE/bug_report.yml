@@ -41,7 +41,7 @@ body:
     attributes:
       label: Version of the resource
       description: "`version` in its fxmanifest.lua, or the release tag."
-      placeholder: 0.1.0
+      placeholder: 1.0.0
     validations:
       required: true
   - type: input

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_transport'
 author 'TopicElite'
 description 'te_transport - cash transport for a security company: route planner, stations, delivery, robbery'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: framework, items and money, business account (society), keys, target, progress bar,
 -- police alert (dispatch), log.

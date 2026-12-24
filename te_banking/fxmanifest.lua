@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_banking'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_banking - personal, shared and business accounts, transfers, invoices, standing orders, ATMs'
 
 -- te_bridge: character, money, jobs, target, notify, inventory (bank card), log; provider of its areas banking,

@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_radio'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_radio - radio device with four channels, secured frequencies per faction and short-wave radio'
 
 -- te_bridge: voice script (radio device of the area voice), character and job, inventory, messages,

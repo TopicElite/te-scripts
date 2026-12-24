@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_economy'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_economy - price catalogue for all scripts, with money flow statistics'
 
 -- te_bridge: settings (loadConfig), texts, commands, callbacks, UI theme, log, bookings of player money (area

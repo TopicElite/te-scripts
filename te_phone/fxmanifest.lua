@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_phone'
 author 'TopicElite'
 description 'te_phone - smartphone: calls, messages, camera, apps of other resources (te_apps); framework through te_bridge'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: character and job, money, inventory (the phone item), target (phone booths), voice (calls),
 -- screenshot (camera), notifications. oxmysql: the te_phone_* tables, created on start.

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_apps'
 author 'TopicElite'
 description 'te_apps - apps for te_phone and te_tablet (social networks, mail, notes, gallery, garage, services); framework through te_bridge'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: character, items (the devices), vehicles, duty and jobs. oxmysql: the te_apps_* tables, created
 -- on start; reads te_phone_* (photos, contacts, devices) of te_phone.

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_mechanic'
 description 'te_mechanic - workshop system'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 
 shared_scripts {
     '@te_bridge/imports/lib.lua',

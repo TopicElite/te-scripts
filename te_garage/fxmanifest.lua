@@ -5,7 +5,7 @@ lua54 'yes'
 author 'TopicElite'
 name 'te_garage'
 description 'te_garage - garages, impound, keys and garage halls; framework through te_bridge'
-version '0.1.0'
+version '1.0.0'
 
 shared_scripts {
     '@te_bridge/imports/lib.lua',

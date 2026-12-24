@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_carwax'
 author 'TopicElite'
 description 'te_carwax - car wax and paint sealant applied by workshop jobs'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: framework, inventory, target, menu, progress bar and text hints.
 dependencies {

@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_carsteal'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_carsteal - car theft to order at a broker: offers, hints, tracker, inspection'
 
 ui_page 'html/index.html'

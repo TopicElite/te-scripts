@@ -5,7 +5,7 @@ lua54 'yes'
 name 'te_hud'
 description 'te_hud - HUD with status, vehicle and voice displays, messages, dialogs, radial menu and minigames'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 
 -- te_bridge: character, job, money, needs, voice; te_hud is the provider of its areas hud, notify, announce,
 -- textui, progress, input, skillcheck, menu and minigame.

@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_coinshop'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_coinshop - vehicles for coins, Tebex and voucher codes, test drives; catalogue from the TE Admin Panel or the config'
 
 -- te_bridge: character, vehicles, garages, keys, fuel, messages, log. oxmysql: the shop tables.

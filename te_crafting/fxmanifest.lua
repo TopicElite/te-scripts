@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_crafting'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_crafting - workbenches, recipes and a persistent crafting queue; framework through te_bridge'
 
 ui_page 'web/index.html'

@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'te_housing'
 author 'TopicElite'
-version '0.1.0'
+version '1.0.0'
 description 'te_housing - houses, rent, stashes, furnishing, upkeep, burglaries and a real estate office'
 
 ui_page 'html/dist/index.html'
