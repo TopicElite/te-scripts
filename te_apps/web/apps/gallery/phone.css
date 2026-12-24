@@ -1,0 +1,14 @@
+@media (max-width:699px){
+  .gl{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .gl-side{ flex-direction:row; align-items:center; gap:6px; padding:10px 12px; border-right:none; border-bottom:1px solid var(--gl-line); overflow-x:auto; overflow-y:hidden; }
+  .gl-side .gl-title, .gl-side__h, .gl-sp{ display:none; }
+  .gl-nav, .gl-add{ flex-shrink:0; width:auto; white-space:nowrap; }
+  .gl-main{ padding:14px 12px 40px; }
+  .gl-head b{ font-size:22px; }
+  .gl-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+  .gl-view__bar{ grid-template-columns:auto 1fr; row-gap:6px; }
+  .gl-view__bar > span{ display:none; }
+  .gl-view__stage{ grid-template-columns:44px minmax(0,1fr) 44px; }
+  .gl-step{ width:36px; height:36px; }
+  .gl-view__foot{ padding-bottom:30px; }
+}

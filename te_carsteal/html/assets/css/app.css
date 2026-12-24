@@ -1,0 +1,78 @@
+/* ---------------------------------------------------------------------------
+   te_carsteal: only additions to the design system (TE UI).
+   Fonts come with TE UI 5 (te-ui/te-fonts.css).
+   --------------------------------------------------------------------------- */
+
+/* In the game the GTA scene lies behind the NUI: no opaque background. */
+html, body.te{ width:100%; height:100%; overflow:hidden; background:transparent; }
+
+.tec-stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+
+.tec-panel--broker{ width:58rem; height:36rem; }
+.tec-panel--yard{ width:30rem; }
+
+.tec-section{ padding:var(--te-s4) var(--te-pad-panel) var(--te-pad-block); }
+.tec-section + .tec-section{ border-top:1px solid var(--te-line-soft); }
+.tec-bar{ padding:var(--te-s3) var(--te-pad-panel) var(--te-s2); }
+.tec-scroll{ flex:1; min-height:0; overflow:auto; }
+
+.tec-foot{ display:flex; justify-content:flex-end; align-items:center; gap:9px; padding:var(--te-s3) var(--te-pad-panel);
+  border-top:1px solid var(--te-line-soft); }
+.tec-foot .te-meta{ margin-right:auto; }
+
+/* Left column: reputation and tiers */
+.tec-aside{ width:18rem; }
+.tec-rep{ padding:var(--te-s4) var(--te-s3) var(--te-s3); }
+.tec-rep__tier{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h1);
+  letter-spacing:var(--te-ls-h1); color:var(--te-fg); margin:var(--te-s1) 0 var(--te-s3); }
+.tec-ladder{ padding:0 var(--te-s3); }
+.tec-ladder__step{ display:flex; justify-content:space-between; padding:7px 0; color:var(--te-fg-3); }
+.tec-ladder__step + .tec-ladder__step{ border-top:1px solid var(--te-line-soft); }
+.tec-ladder__step.is-reached{ color:var(--te-fg-2); }
+.tec-ladder__step.is-current{ color:var(--te-fg); }
+
+/* Angebote als Spalten nebeneinander */
+.tec-offers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--te-s3); padding:var(--te-s3) var(--te-pad-panel); }
+.tec-offer{ display:flex; flex-direction:column; gap:var(--te-s3); padding:var(--te-s4);
+  border:1px solid var(--te-line-soft); border-radius:var(--te-r-ctrl); background:var(--te-pop); }
+.tec-offer.is-locked{ opacity:.55; }
+.tec-offer__name{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h2); color:var(--te-fg); }
+.tec-offer__pay{ font-family:var(--te-font-display); font-size:var(--te-t-h1); color:var(--te-fg); }
+.tec-offer .te-kv{ margin:0; }
+.tec-offer .te-spacer{ flex:1; }
+
+/* Running order instead of offers */
+.tec-running{ display:flex; gap:var(--te-s5); align-items:center; padding:var(--te-s5) var(--te-pad-panel); }
+.tec-running__main{ flex:1; }
+
+/* Begutachtung */
+.tec-check{ display:flex; align-items:baseline; gap:var(--te-s3); padding:8px 0; }
+.tec-check + .tec-check{ border-top:1px solid var(--te-line-soft); }
+.tec-check__label{ flex:1; color:var(--te-fg-2); }
+.tec-check__value{ color:var(--te-fg-3); min-width:6rem; text-align:right; }
+.tec-check__delta{ min-width:4rem; text-align:right; color:var(--te-fg-2); }
+.tec-check__delta.is-neg{ color:var(--te-bad); }
+.tec-sum{ display:flex; justify-content:space-between; align-items:baseline; margin-top:var(--te-s3);
+  padding-top:var(--te-s3); border-top:1px solid var(--te-line); }
+.tec-sum__value{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h1);
+  letter-spacing:var(--te-ls-h1); color:var(--te-fg); }
+
+/* Order card at the right edge, without focus and without mouse target */
+.tec-card-host{ position:fixed; top:22vh; right:1.4rem; width:17rem; pointer-events:none; }
+.tec-card{ padding:var(--te-s3) var(--te-s4); border:1px solid var(--te-line-soft); border-radius:var(--te-r-ctrl);
+  background:var(--te-panel); box-shadow:var(--te-shadow-panel, 0 8px 24px rgba(0,0,0,.35));
+  opacity:0; transform:translateX(8px); transition:opacity var(--te-enter) var(--te-ease-out), transform var(--te-enter) var(--te-ease-out); }
+.tec-card.is-in{ opacity:1; transform:none; }
+.tec-card__head{ display:flex; justify-content:space-between; align-items:baseline; gap:var(--te-s2); }
+.tec-card__title{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h3); color:var(--te-fg); }
+.tec-card__time{ font-family:var(--te-mono); font-size:var(--te-t-ui); color:var(--te-fg-2); }
+.tec-card__time.is-short{ color:var(--te-warn); }
+.tec-card__sub{ margin:2px 0 var(--te-s2); }
+.tec-card__row{ display:flex; justify-content:space-between; gap:var(--te-s3); padding:4px 0; font-size:var(--te-t-meta); }
+.tec-card__row span:first-child{ color:var(--te-fg-3); }
+.tec-card__row span:last-child{ color:var(--te-fg); text-align:right; }
+.tec-card__row.is-warn span:last-child{ color:var(--te-warn); }
+
+.tec-ladder__step [data-icon]{ display:inline-flex; width:14px; height:14px; color:var(--te-fg-2); }
+.tec-ladder__step [data-icon] svg{ width:100%; height:100%; }
+.tec-rep .te-gauge{ margin:0 0 6px; }

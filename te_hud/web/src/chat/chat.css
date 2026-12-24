@@ -1,0 +1,63 @@
+/* ============================================================================
+   CHAT
+   Sizes in stage units like the rest of the HUD (hud/hud.css). The lines sit
+   without a panel so the game stays visible; the panel only appears while
+   the player types. Only opacity is animated (fading).
+   ============================================================================ */
+
+.chat{ white-space:normal; }
+/* Above the other displays while typing: the suggestions may cover them. */
+.hud-w.chat.is-typing{ z-index:4; }
+.chat-box{ position:relative; display:flex; flex-direction:column; gap:6px; }
+
+/* Fixed height, the lines in it at the end next to the input (at the start
+   when the window hangs at the top of the screen). */
+.chat-area{ display:flex; flex-direction:column; justify-content:flex-end; }
+.chat-area.is-top{ justify-content:flex-start; }
+.chat-lines{ max-height:100%; overflow:hidden; display:flex; flex-direction:column; gap:2px;
+  padding:6px 8px; border-radius:var(--rb); transition:opacity 400ms ease; }
+.chat-lines.is-faded{ opacity:0; }
+.chat-box.is-open .chat-lines{ background:var(--hud-bg); overflow-y:auto; }
+.chat-lines::-webkit-scrollbar{ width:4px; }
+.chat-lines::-webkit-scrollbar-thumb{ background:var(--hud-edit-line); border-radius:2px; }
+
+.chat-line{ display:flex; align-items:baseline; gap:6px; font-size:13px; line-height:1.45;
+  color:var(--te-chalk-100); overflow-wrap:anywhere; }
+.chat-line.is-solo .chat-body{ color:var(--chat-c, var(--te-chalk-100)); }
+.chat-line.is-multi .chat-body{ white-space:pre-wrap; }
+.chat-body{ min-width:0; flex:1; }
+.chat-time{ flex:none; font-size:11px; color:var(--te-chalk-200); opacity:.8; }
+.chat-tag{ flex:none; font:500 10px/1 var(--te-mono); letter-spacing:.04em; text-transform:uppercase;
+  padding:3px 5px; border-radius:4px; text-shadow:none;
+  color:var(--te-bark-950); background:var(--chat-tag, var(--te-chalk-200)); }
+
+.chat-name{ font-weight:600; color:var(--chat-c, var(--te-chalk-100)); }
+.chat-sep{ color:var(--te-chalk-200); }
+.chat-action{ font-style:italic; color:var(--chat-c, var(--te-chalk-100)); }
+.chat-system{ color:var(--te-chalk-200); font-style:italic; }
+.chat-pre{ font-family:var(--te-mono); white-space:pre-wrap; font-size:12px; }
+
+/* ---------- Input ---------- */
+.chat-input{ display:flex; align-items:center; gap:8px; border-radius:var(--rb); padding:8px 12px;
+  background:linear-gradient(var(--c, var(--te-chalk-100)), var(--c, var(--te-chalk-100))) left bottom / 100% 2px no-repeat var(--hud-bg); }
+.chat-input input{ flex:1; min-width:0; border:0; outline:0; background:transparent; padding:0;
+  color:var(--te-chalk-100); font:inherit; font-size:14px; text-shadow:none; }
+.chat-input input::placeholder{ color:var(--te-chalk-200); opacity:.7; }
+.chat-input__count{ flex:none; font-size:11px; color:var(--te-chalk-200); opacity:.7; }
+.chat-input--sample{ font-size:14px; }
+
+/* ---------- Suggestions ---------- */
+/* Out of the flow below the input, so the input never moves. Displays can lie
+   underneath, hence a nearly opaque ground below the player's background. */
+.chat-suggest{ position:absolute; left:0; right:0; top:100%; margin-top:6px; display:flex; flex-direction:column;
+  border-radius:var(--rb); padding:4px 0; overflow-y:auto;
+  background:linear-gradient(var(--hud-bg), var(--hud-bg)), rgba(var(--hud-bg-rgb), .92); }
+.chat-suggest::-webkit-scrollbar{ width:4px; }
+.chat-suggest::-webkit-scrollbar-thumb{ background:var(--hud-edit-line); border-radius:2px; }
+.chat-suggest__row{ flex:none; padding:4px 12px 4px 10px; border-left:2px solid transparent; }
+.chat-suggest__row.is-pick{ border-left-color:var(--c, var(--te-chalk-100)); }
+.chat-suggest__head{ display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; }
+.chat-suggest__name{ font:500 13px/1.4 var(--te-mono); color:var(--te-chalk-100); }
+.chat-suggest__param{ font:12px/1.4 var(--te-mono); color:var(--te-chalk-200); }
+.chat-suggest__param.is-on{ color:var(--c, var(--te-chalk-100)); font-weight:600; }
+.chat-suggest__help{ font-size:12px; color:var(--te-chalk-200); line-height:1.35; }

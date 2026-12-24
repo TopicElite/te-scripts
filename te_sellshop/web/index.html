@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>te_sellshop</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="te-ui/te-ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="te">
+<div class="ss-stage te-hidden" id="stage">
+  <section class="te-panel ss-window" role="dialog" aria-modal="true" aria-labelledby="ss-title">
+    <header class="te-masthead">
+      <span class="te-masthead__scale"></span>
+      <span class="te-mark" data-icon="cash"></span>
+      <div class="te-masthead__titles">
+        <div class="te-h2" id="ss-title"></div>
+        <div class="te-masthead__sub" id="ss-sub"></div>
+      </div>
+      <div class="te-masthead__right">
+        <img class="te-logo" data-te-logo alt="" hidden>
+        <button type="button" class="te-btn te-btn--ghost te-btn--icon" id="ss-close" data-t-label="ui.close"><span data-icon="close"></span></button>
+      </div>
+    </header>
+    <div class="te-panel__body">
+      <div class="te-panel__content ss-main">
+        <div class="ss-toolbar">
+          <label class="te-field ss-search"><span data-icon="search"></span><input type="text" id="ss-search" autocomplete="off" data-t-placeholder="ui.search"></label>
+        </div>
+        <div class="ss-list" id="ss-list" role="list"></div>
+        <div class="te-empty te-hidden" id="ss-empty"><span data-icon="search"></span><div class="te-empty__text" data-t="ui.empty_search"></div></div>
+      </div>
+      <aside class="ss-side">
+        <div class="te-label te-label--caps" data-t="ui.summary"></div>
+        <div class="te-figure ss-figure">
+          <span class="te-label" data-t="ui.total"></span>
+          <div class="te-figure__amount"><span class="te-num" id="ss-total"></span></div>
+          <div class="te-figure__row">
+            <div><span class="te-meta" data-t="ui.pieces"></span><span class="te-num" id="ss-pieces">0</span></div>
+            <div><span class="te-meta" data-t="ui.account"></span><span id="ss-account"></span></div>
+          </div>
+        </div>
+        <div class="te-meta ss-limit te-hidden" id="ss-limit"></div>
+        <div class="te-label te-label--caps" data-t="ui.selected"></div>
+        <ul class="ss-chosen" id="ss-chosen"></ul>
+        <div class="te-meta ss-none" id="ss-none" data-t="ui.nothing_selected"></div>
+        <div class="te-spacer"></div>
+        <button type="button" class="te-btn te-btn--primary te-btn--block te-btn--lg" id="ss-sell" disabled><span data-icon="hand-holding"></span><span data-t="ui.sell"></span></button>
+      </aside>
+    </div>
+  </section>
+</div>
+<script src="te-ui/te-icons.js"></script>
+<script src="te-ui/te-mesh.js"></script>
+<script src="te-ui/te-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

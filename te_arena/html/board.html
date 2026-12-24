@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>te_arena board</title>
+  <link rel="stylesheet" href="te-ui/te-fonts.css">
+  <link rel="stylesheet" href="te-ui/te-tokens.css">
+  <style>
+    /* A DUI texture of fixed size (2048x512, client/board.lua): pixel sizes on purpose, no rem steps.
+       Team colours are the one exception to the tokens; they name the teams, not a signal. */
+    :root{ --tea-red:#dc2d23; --tea-red-rgb:220,45,35; --tea-blue:#235fe6; --tea-blue-rgb:35,95,230; }
+    html, body{ margin:0; width:2048px; height:512px; overflow:hidden; background:var(--te-bg); color:var(--te-fg);
+      font-family:var(--te-font-display); font-weight:600; }
+    .board{ position:absolute; inset:0; display:grid; grid-template-columns:1fr 760px 1fr; align-items:stretch; }
+    .side{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px; }
+    .side--red{ background:linear-gradient(90deg, rgba(var(--tea-red-rgb),.35), rgba(var(--tea-red-rgb),.08)); border-right:6px solid var(--tea-red); }
+    .side--blue{ background:linear-gradient(270deg, rgba(var(--tea-blue-rgb),.35), rgba(var(--tea-blue-rgb),.08)); border-left:6px solid var(--tea-blue); }
+    .team{ font-size:64px; letter-spacing:6px; }
+    .num{ font-family:var(--te-mono); font-variant-numeric:tabular-nums; font-weight:400; line-height:1; }
+    .alive{ font-size:150px; }
+    .label{ font-size:40px; color:var(--te-fg-3); letter-spacing:3px; }
+    .center{ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px;
+      border-top:1px solid var(--te-line); border-bottom:1px solid var(--te-line); }
+    .score{ font-size:190px; }
+    .time{ font-size:84px; color:var(--te-accent); }
+    .meta{ font-size:44px; color:var(--te-fg-3); letter-spacing:2px; }
+    .full{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; }
+    .full--idle{ flex-direction:row; gap:72px; }
+    .logo{ font-size:200px; color:var(--te-accent); letter-spacing:8px; }
+    .logo-img{ max-height:280px; max-width:560px; object-fit:contain; }
+    .banner{ font-size:150px; }
+    .sub{ font-size:60px; color:var(--te-fg-3); }
+    [hidden]{ display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="full full--idle" id="idle"><img class="logo-img" data-te-logo alt="" hidden><div class="logo" id="title">PAINTBALL</div></div>
+  <div class="board" id="game" hidden>
+    <div class="side side--red"><div class="team">RED</div><div class="alive num" id="aliveRed">0</div><div class="label" id="labelRed">IN PLAY</div></div>
+    <div class="center">
+      <div class="meta" id="lobbyName"></div>
+      <div class="score num" id="score">0 : 0</div>
+      <div class="time num" id="time">--:--</div>
+      <div class="meta" id="round"></div>
+    </div>
+    <div class="side side--blue"><div class="team">BLUE</div><div class="alive num" id="aliveBlue">0</div><div class="label" id="labelBlue">IN PLAY</div></div>
+  </div>
+  <div class="full" id="banner" hidden><div class="banner" id="bannerTitle"></div><div class="sub" id="bannerSub"></div></div>
+  <script src="te-ui/te-ui.js"></script>
+  <script src="js/board.js"></script>
+</body>
+</html>

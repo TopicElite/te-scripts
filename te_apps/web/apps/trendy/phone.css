@@ -1,0 +1,28 @@
+/* Trendy on the phone: navigation as a bar at the bottom, comments over the video */
+@media (max-width:699px){
+  .tr, .tr--cmts{ grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; }
+  .tr-nav{ order:2; flex-direction:row; justify-content:space-around; align-items:center; gap:0; padding:6px 4px 22px; border-right:none; border-top:1px solid var(--tr-line); overflow:visible; position:relative; }
+  .tr-nav .tr-logo, .tr-nav .soc-fill{ display:none; }
+  .tr-navi{ flex-direction:column; gap:2px; height:auto; padding:6px 4px; font-size:11px; }
+  .tr-navi svg{ width:20px; height:20px; }
+  .tr-nav .soc-acc{ width:auto; padding:6px; background:none; }
+  .tr-nav .soc-acc .soc-acc__t, .tr-nav .soc-acc > svg:last-child{ display:none; }
+  .tr-nav .soc-pop{ bottom:100%; top:auto; left:auto; right:6px; }
+  .tr-stage{ position:relative; gap:0; padding:0; }
+  .tr-phone{ height:100%; width:100%; aspect-ratio:auto; border-radius:0; }
+  .tr-step{ display:none; }
+  .tr-rail{ position:absolute; right:8px; bottom:90px; gap:10px; }
+  .tr-act svg{ width:22px; height:22px; padding:8px; background:rgba(0,0,0,.45); }
+  .tr-cap{ padding-right:74px; }
+  .tr-cmts{ position:absolute; left:0; right:0; bottom:0; height:62%; overflow:hidden; border-left:none; border-radius:var(--te-r-sheet,var(--te-r-panel)) var(--te-r-sheet,var(--te-r-panel)) 0 0; z-index:3; }
+  .tr-profile{ padding:16px 14px 30px; }
+  .tr-addcmt{ padding-bottom:30px; }
+  .tr-prof__stats b{ display:block; }
+  .tr-follow{ height:30px; }
+  .tr-prof{ flex-wrap:wrap; gap:14px 8px; }
+  .tr-prof > div{ flex:1 1 calc(100% - 112px) !important; margin-left:6px; }
+  .tr-prof > .tr-btn{ flex:1 1 40%; margin-left:0 !important; padding:0 10px; }
+  .tr-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tr-picks{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tr-login{ width:100%; max-width:340px; padding:0 18px; box-sizing:border-box; }
+}

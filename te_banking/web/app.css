@@ -1,0 +1,46 @@
+/* Layout of the bank window only; every component comes from te-ui.css. */
+body.bk-body{ background:transparent; overflow:hidden; }
+.bk-stage{ position:fixed; inset:0; display:grid; place-items:center; }
+.bk-stage[hidden]{ display:none; }
+
+/* rem: the root font grows on large screens (te-tokens.css) and already carries the UI scale; fixed pixels would keep the
+   window small around larger text */
+.bk-window{ width:73.75rem; height:45rem; max-width:96vw; max-height:92vh;
+  display:flex; flex-direction:column; position:relative; }
+.bk-body-grid{ flex:1; min-height:0; display:grid; grid-template-columns:18.75rem minmax(0,1fr); }
+/* The side bar scrolls as a whole: a child with its own overflow (the account list) would otherwise shrink to nothing */
+.bk-side{ width:auto; min-width:0; display:flex; flex-direction:column; gap:var(--te-s2); overflow:auto; }
+.bk-side > *{ flex-shrink:0; }
+.bk-side > .te-list{ padding:0; overflow:visible; }
+.bk-main{ display:flex; flex-direction:column; min-width:0; min-height:0; }
+.bk-content{ flex:1; min-height:0; overflow:auto; padding:var(--te-s4); display:flex; flex-direction:column; gap:var(--te-s4); }
+/* the same for the tables: they grow and the page scrolls, instead of vanishing above a form */
+.bk-content > *{ flex:0 0 auto; }
+.bk-content > .te-segment{ align-self:flex-start; }
+/* the balance next to the number, so the name keeps the whole line */
+.bk-account{ justify-content:space-between; }
+.bk-account .te-item__figure{ flex-shrink:0; }
+.bk-recent{ display:flex; flex-direction:column; gap:var(--te-s1); }
+.bk-recent .te-item{ cursor:default; }
+
+.bk-grid2{ display:grid; grid-template-columns:1fr 1fr; gap:var(--te-s4); }
+.bk-form{ display:flex; flex-direction:column; gap:var(--te-s2); max-width:32.5rem; }
+/* one distance between the parts of every form: a label with its field, then the button */
+.bk-form > .te-label:not(:first-child), .bk-form > .te-btn{ margin-top:var(--te-s2); }
+.bk-form > .te-meta:empty{ display:none; }
+.bk-row{ display:flex; gap:var(--te-s2); align-items:center; flex-wrap:wrap; }
+.bk-row > .te-field{ flex:1; }
+.bk-row > .te-field--select{ min-width:8rem; }
+.bk-row > .bk-search{ flex:1 1 15rem; min-width:15rem; }
+/* belongs to the figures below it, aligned with their text */
+.bk-period{ padding-left:18px; margin-bottom:calc(-1 * var(--te-s3)); }
+.bk-chart{ height:180px; }
+.bk-chart svg{ width:100%; height:100%; display:block; }
+.bk-actions{ display:flex; gap:var(--te-s2); flex-wrap:wrap; }
+.bk-iban{ display:flex; align-items:center; gap:var(--te-s2); }
+
+.bk-keypad{ width:22.5rem; }
+.bk-pin{ font-size:var(--te-t-h1); letter-spacing:.5em; text-align:center; min-height:40px; padding:var(--te-s2) 0; }
+.bk-keys{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--te-s2); margin:var(--te-s3) 0; }
+.bk-select{ width:100%; background:transparent; border:0; outline:none; color:inherit; font:inherit; appearance:none; }
+.bk-select option{ background:var(--te-panel); color:var(--te-fg); }

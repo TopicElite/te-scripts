@@ -1,0 +1,152 @@
+/* ============================================================================
+   te_housing, creator.
+   Panel, header, fields, segmented controls, buttons, status chips and key chips
+   come from te-ui.css. This file holds the layout: a large window in three
+   columns, and the small bar it turns into while you walk to a spot in the
+   world.
+   ============================================================================ */
+
+#te-creator {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 99985;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    font-family: var(--te-font);
+    font-size: var(--te-t-body);
+    line-height: var(--te-lh-body);
+    color: var(--te-fg);
+    user-select: none;
+}
+#te-creator.is-open { display: flex; }
+#te-creator [hidden] { display: none !important; }
+
+#te-creator .cr-panel {
+    width: 66rem;
+    max-width: calc(100vw - 2 * var(--te-s6));
+    max-height: calc(100vh - 2 * var(--te-s6));
+    pointer-events: auto;
+}
+#te-creator .te-masthead__titles { flex: 1 1 auto; }
+
+#te-creator .cr-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: var(--te-s4);
+    padding: var(--te-s4) var(--te-pad-panel);
+    min-height: 0;
+    overflow: hidden;
+}
+#te-creator .cr-col { display: flex; flex-direction: column; gap: var(--te-s3); min-height: 0; }
+#te-creator .cr-kicker {
+    font-size: var(--te-t-caps);
+    font-weight: var(--te-w-label);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--te-fg-4);
+}
+#te-creator .cr-kicker--gap { margin-top: var(--te-s3); }
+#te-creator .cr-field { display: flex; flex-direction: column; gap: 6px; }
+#te-creator .cr-field .te-segment { display: flex; }
+#te-creator .cr-field .te-segment button { flex: 1 1 0; }
+#te-creator .cr-hint { font-size: var(--te-t-meta); line-height: 1.4; color: var(--te-fg-3); }
+#te-creator .cr-hint--warn { color: var(--te-warn); }
+#te-creator .cr-preview {
+    width: 100%;
+    height: 7rem;
+    object-fit: cover;
+    border: 1px solid var(--te-line);
+    border-radius: var(--te-r-ctrl);
+}
+
+/* A spot in the world: name, state, button to set it. */
+#te-creator .cr-spot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--te-s2) var(--te-s3);
+    padding: 10px var(--te-s3);
+    border: 1px solid var(--te-line);
+    border-radius: var(--te-r-ctrl);
+    background: rgba(255, 255, 255, .022);
+}
+#te-creator .cr-spot__main { flex: 1 1 auto; min-width: 0; }
+#te-creator .cr-spot__name { font-size: var(--te-t-ui); font-weight: var(--te-w-ui); }
+#te-creator .cr-spot__note { flex: 0 0 100%; font-size: var(--te-t-meta); line-height: 1.35; color: var(--te-fg-3); }
+#te-creator .cr-spot__actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--te-s2); }
+#te-creator .cr-count { min-width: 1.5rem; text-align: right; font-size: var(--te-t-ui); color: var(--te-fg-2); }
+
+/* The interior picker: a list with subheadings. */
+#te-creator .cr-list {
+    flex: 0 1 auto;
+    max-height: 15rem;
+    min-height: 6rem;
+    padding: var(--te-s1);
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--te-line);
+    border-radius: var(--te-r-ctrl);
+    background: var(--te-sunk);
+    box-shadow: var(--te-shadow-sunk);
+}
+#te-creator .cr-list__head {
+    padding: var(--te-s2) var(--te-s3) 3px;
+    font-size: var(--te-t-caps);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--te-fg-4);
+}
+#te-creator .cr-list .te-item { padding: 7px var(--te-s3); }
+#te-creator .cr-own { display: flex; flex-wrap: wrap; gap: var(--te-s2); }
+#te-creator .cr-own .te-field { flex: 0 0 100%; min-width: 0; }
+#te-creator .cr-own .te-btn { flex: 1 1 0; white-space: nowrap; }
+#te-creator .cr-points { display: flex; flex-direction: column; gap: var(--te-s2); overflow-y: auto; min-height: 0; }
+#te-creator .cr-points .cr-spot { padding: 7px var(--te-s3); }
+
+#te-creator .cr-foot {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--te-s4);
+    padding: var(--te-s3) var(--te-pad-panel);
+    border-top: 1px solid var(--te-line-soft);
+    background: var(--te-rail);
+}
+#te-creator .cr-foot__note { flex: 1 1 auto; min-width: 0; font-size: var(--te-t-meta); color: var(--te-fg-3); }
+
+/* The bar: sits at the bottom center and takes no mouse input. */
+#te-creator .cr-mini {
+    position: absolute;
+    left: 50%;
+    bottom: var(--te-s6);
+    transform: translateX(-50%);
+    display: none;
+}
+#te-creator.is-mini .cr-panel { display: none; }
+#te-creator.is-mini .cr-mini { display: block; }
+#te-creator .cr-mini__row {
+    display: flex;
+    align-items: center;
+    gap: var(--te-s4);
+    padding: var(--te-s3) var(--te-pad-panel);
+    white-space: nowrap;
+}
+#te-creator .cr-mini__name { font-size: var(--te-t-ui); font-weight: var(--te-w-ui); }
+#te-creator .cr-mini__keys { display: flex; align-items: center; gap: var(--te-s4); font-size: var(--te-t-meta); color: var(--te-fg-3); }
+#te-creator .cr-mini__keys span { display: inline-flex; align-items: center; gap: 6px; }
+
+#te-creator svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

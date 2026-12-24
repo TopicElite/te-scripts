@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>te_radio</title>
+  <link rel="stylesheet" href="te-ui/te-fonts.css">
+  <link rel="stylesheet" href="te-ui/te-tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- ===== panel: active channels ===== -->
+  <div class="panel-move" id="panelChannels" data-panel="channels">
+    <div class="ph">
+      <span class="ph-title" data-t="channels"></span>
+      <button class="ph-eye" data-toggle="channels" data-t-title="toggle"></button>
+    </div>
+    <div class="ov-channels" id="ovChannels"></div>
+    <div class="ov-shortwave" id="ovShortwave" hidden></div>
+  </div>
+
+  <!-- ===== panel: who is talking ===== -->
+  <div class="panel-move" id="panelSpeakers" data-panel="speakers">
+    <div class="ph">
+      <span class="ph-title" data-t="traffic"></span>
+      <button class="ph-eye" data-toggle="speakers" data-t-title="toggle"></button>
+    </div>
+    <div class="ov-speakers" id="ovSpeakers"></div>
+  </div>
+
+  <!-- ===== panel: radio ===== -->
+  <div class="panel-move" id="panelDevice" data-panel="device" hidden>
+    <div class="ph">
+      <span class="ph-title" data-t="device"></span>
+      <button class="ph-eye" data-toggle="device" data-t-title="toggle"></button>
+    </div>
+
+    <div class="case">
+      <img class="case-img" src="assets/radio_case.png" alt="">
+
+      <div class="screen">
+        <div class="screen-head">
+          <span class="sh-left">
+            <span class="bar-dot" id="linkDot"></span>
+            <span id="linkLabel" data-t="ready"></span>
+          </span>
+          <span class="sh-right" id="headSlot">1</span>
+        </div>
+
+        <div class="screen-body">
+          <!-- active -->
+          <section class="page" data-page="active">
+            <div class="micro" data-t="channels"></div>
+            <div class="chan-list" id="chanList"></div>
+
+            <div class="micro spaced"><span data-t="volume"></span> &middot; <span id="volSlot">1</span></div>
+            <div class="volume">
+              <button class="vol-mute" id="muteBtn" data-t-title="mute">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H2v6h4l5 4z" />
+                  <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                  <path class="cross" d="m17 9 6 6M23 9l-6 6" />
+                </svg>
+              </button>
+              <div class="vol-track" id="volTrack">
+                <div class="vol-fill" id="volFill"></div>
+              </div>
+              <span class="vol-val" id="volVal">100&thinsp;%</span>
+            </div>
+          </section>
+
+          <!-- join -->
+          <section class="page" data-page="join" hidden>
+            <div class="freq-display">
+              <span class="freq-slot" id="joinSlot"></span>
+              <span class="freq-value" id="joinFreq">------</span>
+            </div>
+
+            <div class="micro" data-t="target"></div>
+            <div class="slot-pick" id="slotPick"></div>
+
+            <div class="keypad" id="keypad">
+              <button data-key="1">1</button>
+              <button data-key="2">2</button>
+              <button data-key="3">3</button>
+              <button data-key="4">4</button>
+              <button data-key="5">5</button>
+              <button data-key="6">6</button>
+              <button data-key="7">7</button>
+              <button data-key="8">8</button>
+              <button data-key="9">9</button>
+              <button data-key=".">.</button>
+              <button data-key="0">0</button>
+              <button data-key="del">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 5H8l-5 7 5 7h13a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
+                  <path d="m17 9-5 6M12 9l5 6" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="row">
+              <button class="btn btn-main" id="joinBtn" data-t="connect"></button>
+              <button class="btn btn-danger" id="leaveBtn" data-t="leave"></button>
+            </div>
+          </section>
+
+          <!-- saved -->
+          <section class="page" data-page="saved" hidden>
+            <div class="micro" data-t="save_frequency"></div>
+            <div class="row">
+              <input class="field" id="presetName" maxlength="20" data-t-placeholder="name">
+              <button class="btn btn-main btn-tight" id="presetSave" data-t="ok"></button>
+            </div>
+
+            <div class="micro spaced" data-t="saved"></div>
+            <div class="preset-list" id="presetList"></div>
+          </section>
+
+          <!-- options -->
+          <section class="page" data-page="settings" hidden>
+            <div class="micro" data-t="radio_name"></div>
+            <div class="name-current" id="nameCurrent">&mdash;</div>
+
+            <input class="field" id="nameInput" maxlength="30" data-t-placeholder="new_name">
+            <div class="row">
+              <button class="btn btn-main btn-tight" id="nameSave" data-t="save"></button>
+              <button class="btn btn-sec" id="nameTemp" data-t="only_now"></button>
+              <button class="btn btn-sec" id="nameReset" data-t="reset"></button>
+            </div>
+
+            <div class="micro spaced" data-t="animation"></div>
+            <div class="anim-list" id="animList"></div>
+
+            <div class="micro spaced" data-t="frequencies"></div>
+            <div class="row">
+              <button class="btn btn-sec" id="blockBtn" data-t="lock"></button>
+              <button class="btn btn-sec" id="listBtn" data-t="locked"></button>
+            </div>
+
+            <div class="micro spaced" data-t="shortwave"></div>
+            <button class="btn btn-sec btn-full" id="swBtn"></button>
+
+            <div class="micro spaced" data-t="display"></div>
+            <button class="btn btn-sec btn-full" id="layoutBtn" data-t="arrange"></button>
+
+            <div class="micro spaced" data-t="device_section"></div>
+            <button class="btn btn-danger btn-full" id="offBtn" data-t="switch_off"></button>
+          </section>
+        </div>
+
+        <nav class="screen-nav" id="nav">
+          <button class="nav-btn active" data-page="active">
+            <span class="nav-icon" data-icon="signal"></span>
+            <span class="nav-label" data-t="active"></span>
+          </button>
+          <button class="nav-btn" data-page="join">
+            <span class="nav-icon" data-icon="plus"></span>
+            <span class="nav-label" data-t="join"></span>
+          </button>
+          <button class="nav-btn" data-page="saved">
+            <span class="nav-icon" data-icon="star"></span>
+            <span class="nav-label" data-t="saved"></span>
+          </button>
+          <button class="nav-btn" data-page="settings">
+            <span class="nav-icon" data-icon="gear"></span>
+            <span class="nav-label" data-t="options"></span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== layout bar ===== -->
+  <div class="layout-bar" id="layoutBar" hidden>
+    <span class="lb-text" data-t="layout_bar"></span>
+    <button class="btn btn-sec btn-tight" id="layoutReset" data-t="default"></button>
+    <button class="btn btn-main btn-tight" id="layoutDone" data-t="done"></button>
+  </div>
+
+  <script src="te-ui/te-ui.js"></script>
+  <script src="te-ui/te-icons.js"></script>
+  <script src="locales.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

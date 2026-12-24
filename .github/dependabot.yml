@@ -1,0 +1,16 @@
+# Dependency updates. Dependabot opens pull requests; the CI checks them, a maintainer merges.
+# Only the GitHub Actions of the workflows: the web interfaces with a build step keep their packages until someone
+# changes the interface (the built files are committed, a release does not rebuild them).
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,136 @@
+/* Layout of the route planner. Colours, type, radii and motion come from te-ui/ (TE UI 5); only
+   the arrangement lives here, prefix "trp-". */
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+/* The planner floats over the game picture. */
+body.te { background: transparent; }
+
+.hidden { display: none !important; }
+
+#app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--te-z-modal);
+}
+
+@keyframes trp-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.trp-panel {
+    width: 72rem;
+    max-width: 94vw;
+    max-height: 92vh;
+    animation: trp-in var(--te-enter) var(--te-ease-out);
+}
+
+.trp-body {
+    display: flex;
+    gap: var(--te-s5);
+    padding: var(--te-pad-block) var(--te-pad-panel);
+    min-height: 0;
+}
+
+.trp-col--stations {
+    flex: 1;
+    min-width: 22rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.trp-section-title { margin: 0 0 var(--te-s2); }
+.trp-section-title--spaced { margin-top: var(--te-s5); }
+
+.trp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--te-s1);
+    max-height: 26rem;
+    overflow-y: auto;
+}
+.trp-list--delivery { max-height: 11rem; }
+
+/* The order number of a chosen station; the delivery point is a single choice and uses the info
+   signal, so list and map both show at once that it is not part of the station route. */
+.trp-order {
+    font-family: var(--te-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--te-t-ui);
+}
+.te-item.is-selected .trp-order {
+    color: var(--te-accent-ink);
+    background: var(--te-accent);
+    border-color: var(--te-accent-edge);
+}
+.trp-delivery.is-selected .trp-order {
+    color: var(--te-info-text);
+    background: var(--te-info-wash);
+    border-color: var(--te-info-edge);
+}
+.trp-delivery.is-selected::before { background: var(--te-info); }
+
+.trp-hint { margin: var(--te-s2) 0 0; }
+
+.trp-col--map {
+    position: relative;
+    width: 28rem;
+    min-height: 20rem;
+    flex-shrink: 0;
+    border: 1px solid var(--te-line);
+    border-radius: var(--te-r-ctrl);
+    overflow: hidden;
+    /* The map is drawn into the canvas; this is only the colour before the first frame. */
+    background: var(--te-sunk);
+}
+
+.trp-map-hint {
+    position: absolute;
+    left: var(--te-s3);
+    right: var(--te-s3);
+    bottom: var(--te-s3);
+    padding: var(--te-s2) var(--te-s3);
+    background: var(--te-pop);
+    border: 1px solid var(--te-line);
+    border-radius: var(--te-r-ctrl);
+    pointer-events: none;
+}
+
+#routeMap {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+#routeMap.trp-panning { cursor: grabbing; }
+
+.trp-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--te-s5);
+    padding: var(--te-s3) var(--te-pad-panel);
+    border-top: 1px solid var(--te-line-soft);
+}
+
+.trp-footer-value {
+    margin-left: auto;
+    text-align: right;
+}
+.trp-value-amount {
+    display: block;
+    font-size: var(--te-t-h2);
+    color: var(--te-fg);
+}

@@ -1,0 +1,23 @@
+@media (max-width:699px){
+  .li-top{ gap:10px; height:auto; min-height:50px; flex-wrap:wrap; padding:8px 12px; }
+  .li-logo{ font-size:22px; }
+  .li-ver{ display:none; }
+  .li-search{ order:3; width:100%; }
+  .li-nav{ gap:2px; }
+  .li-navbtn{ width:36px; height:36px; }
+  .li-main{ grid-template-columns:minmax(0,1fr); padding:12px 12px 40px; gap:12px; }
+  .li-main > .li-col:first-child, .li-main > .li-col:last-child:not(.li-feed){ display:none; }
+  .li-main > .li-col.li-feed{ display:flex; }
+  .lifi--login{ grid-template-columns:minmax(0,1fr); }
+  .lifi--login > :first-child{ display:none; }
+  .li-bell{ width:calc(100% - 20px); right:10px; left:10px; }
+  .li-post__pic img{ max-width:100%; }
+  .li-prof__stats{ flex-wrap:wrap; }
+  .li-main.is-menu > .li-col:first-child{ display:flex; }
+  .li-main.is-menu > .li-col.li-feed{ display:none; }
+  .li-navbtn.is-on{ background:rgba(127,127,127,.24); }
+  .li-compose__foot [data-act="img"]{ padding:0 8px; }
+  .li-compose__foot [data-act="img"] > span{ display:none; }
+  .li-pills{ flex-wrap:nowrap; flex-shrink:0; overflow-x:auto; margin:0 -12px; padding:0 12px; }
+  .li-pills button{ flex-shrink:0; }
+}

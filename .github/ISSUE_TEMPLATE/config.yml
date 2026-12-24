@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/TopicElite/te-scripts/security/advisories/new
+    about: Never in a public issue — report it privately here.
+  - name: Problem with te_bridge, te_staff or the TE Admin Panel
+    url: https://github.com/TopicElite/te-admin-panel/issues
+    about: They live in the te-admin-panel repository; open the issue there.
+  - name: Documentation
+    url: https://topicelite.github.io/te-admin-panel/
+    about: Installation of te_bridge, the bridge interface and the panel.

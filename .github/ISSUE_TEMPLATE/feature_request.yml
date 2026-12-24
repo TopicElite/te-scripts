@@ -1,0 +1,62 @@
+name: Feature request
+description: Suggest a new feature or a change to an existing resource.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first, then your idea. A request that explains *why* is much easier to judge.
+  - type: dropdown
+    id: resource
+    attributes:
+      label: Resource
+      options:
+        - New resource
+        - te_apps
+        - te_arena
+        - te_banking
+        - te_carsteal
+        - te_carwax
+        - te_coinshop
+        - te_creatorcode
+        - te_crafting
+        - te_economy
+        - te_garage
+        - te_housing
+        - te_hud
+        - te_humanelabs
+        - te_mechanic
+        - te_paintball_arena
+        - te_phone
+        - te_radio
+        - te_sellshop
+        - te_tablet
+        - te_transport
+        - te_wildlife
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What do you or your players want to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How could the resource solve it? Settings, commands, items, interface.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use today or other solutions you considered.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this myself.

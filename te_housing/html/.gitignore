@@ -1,0 +1,24 @@
+.DS_Store
+node_modules
+# dist/ bleibt im Repo: FiveM baut nichts, die Resource liefert das
+# gebaute Bundle unter html/dist aus (ui_page + files im fxmanifest).
+
+
+# local env files
+.env.local
+.env.*.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

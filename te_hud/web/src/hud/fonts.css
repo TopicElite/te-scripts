@@ -1,0 +1,50 @@
+/* ============================================================================
+   Selectable fonts for the HUD displays (setting "Font").
+   All of them live locally in the resource (nothing is loaded from outside)
+   and are under the SIL Open Font License. The browser only loads a file
+   when the font is really used - whoever stays with Fira loads none.
+   font-display:swap: when switching in the settings window the text should
+   stay in place until the new font has arrived.
+   ============================================================================ */
+@font-face{ font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/inter-400.woff2') format('woff2'); }
+@font-face{ font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/inter-500.woff2') format('woff2'); }
+@font-face{ font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/inter-600.woff2') format('woff2'); }
+@font-face{ font-family:'Barlow'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/barlow-400.woff2') format('woff2'); }
+@font-face{ font-family:'Barlow'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/barlow-500.woff2') format('woff2'); }
+@font-face{ font-family:'Barlow'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/barlow-600.woff2') format('woff2'); }
+@font-face{ font-family:'Rajdhani'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/rajdhani-400.woff2') format('woff2'); }
+@font-face{ font-family:'Rajdhani'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/rajdhani-500.woff2') format('woff2'); }
+@font-face{ font-family:'Rajdhani'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/rajdhani-600.woff2') format('woff2'); }
+@font-face{ font-family:'Oswald'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/oswald-400.woff2') format('woff2'); }
+@font-face{ font-family:'Oswald'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/oswald-500.woff2') format('woff2'); }
+@font-face{ font-family:'Oswald'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/oswald-600.woff2') format('woff2'); }
+@font-face{ font-family:'Exo 2'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/exo-2-400.woff2') format('woff2'); }
+@font-face{ font-family:'Exo 2'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/exo-2-500.woff2') format('woff2'); }
+@font-face{ font-family:'Exo 2'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/exo-2-600.woff2') format('woff2'); }
+@font-face{ font-family:'Orbitron'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/orbitron-400.woff2') format('woff2'); }
+@font-face{ font-family:'Orbitron'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/orbitron-500.woff2') format('woff2'); }
+@font-face{ font-family:'Orbitron'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/orbitron-600.woff2') format('woff2'); }
+@font-face{ font-family:'Chakra Petch'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('../assets/fonts/hud/chakra-petch-400.woff2') format('woff2'); }
+@font-face{ font-family:'Chakra Petch'; font-style:normal; font-weight:500; font-display:swap;
+  src:url('../assets/fonts/hud/chakra-petch-500.woff2') format('woff2'); }
+@font-face{ font-family:'Chakra Petch'; font-style:normal; font-weight:600; font-display:swap;
+  src:url('../assets/fonts/hud/chakra-petch-600.woff2') format('woff2'); }

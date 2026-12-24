@@ -1,0 +1,19 @@
+{
+  "name": "te-housing-ui",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "postbuild": "node -e \"require('fs').copyFileSync('src/assets/fonts/LICENSE-HomemadeApple.txt', 'dist/fonts/LICENSE-HomemadeApple.txt')\"",
+    "test": "node test/i18n.test.mjs"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "vue": "^2.7.16"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "~5.0.8",
+    "vue-template-compiler": "^2.7.16"
+  }
+}

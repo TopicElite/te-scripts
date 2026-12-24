@@ -1,0 +1,31 @@
+/* Layout of the workbench window only; colours, type and components come from TE UI 5. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+
+.tcr-stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.tcr-window { width: min(calc(1180 * var(--te-px)), 94vw); height: min(calc(700 * var(--te-px)), 88vh); }
+
+.tcr-search { margin-bottom: var(--te-s3); }
+.tcr-recipes { padding: 0; flex: 1; min-height: 0; }
+.tcr-thumb { width: calc(32 * var(--te-px)); height: calc(32 * var(--te-px)); flex-shrink: 0; display: grid; place-items: center; color: var(--te-fg-4);
+  background: var(--te-sunk); border: 1px solid var(--te-line-soft); border-radius: var(--te-r-ctrl); }
+.tcr-thumb img { max-width: calc(26 * var(--te-px)); max-height: calc(26 * var(--te-px)); }
+.tcr-thumb svg { width: calc(16 * var(--te-px)); height: calc(16 * var(--te-px)); }
+
+.tcr-detail { overflow: auto; }
+.tcr-result { display: flex; gap: var(--te-s4); align-items: center; padding: var(--te-s4) var(--te-pad-panel); }
+.tcr-result .te-tile__art { width: calc(120 * var(--te-px)); height: calc(104 * var(--te-px)); flex: 0 0 calc(120 * var(--te-px)); border: 1px solid var(--te-line-soft);
+  border-radius: var(--te-r-ctrl); }
+.tcr-section { padding: 0 var(--te-pad-panel) var(--te-s4); }
+.tcr-section .te-label { display: block; margin-bottom: var(--te-s2); }
+.tcr-noimg { display: grid; place-items: center; }
+.te-req__icon img { width: calc(20 * var(--te-px)); height: calc(20 * var(--te-px)); object-fit: contain; }
+.tcr-order { display: flex; flex-wrap: wrap; align-items: center; gap: var(--te-s3);
+  padding: var(--te-s3) var(--te-pad-panel); margin-top: auto; border-top: 1px solid var(--te-line-soft); }
+
+.tcr-queue { width: calc(290 * var(--te-px)); flex-shrink: 0; display: flex; flex-direction: column; padding: calc(15 * var(--te-px)) var(--te-s3);
+  background: var(--te-rail); border-left: 1px solid var(--te-line-soft); }
+.tcr-queue__list { display: flex; flex-direction: column; gap: var(--te-s3); overflow: auto; flex: 1; min-height: 0; }
+.tcr-job { display: flex; flex-direction: column; gap: calc(6 * var(--te-px)); padding: var(--te-s2) var(--te-s2) var(--te-s3);
+  border-bottom: 1px solid var(--te-line-soft); }
+.tcr-job__row { display: flex; align-items: center; gap: var(--te-s2); }
+.tcr-job__row .te-btn { margin-left: auto; }

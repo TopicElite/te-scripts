@@ -1,0 +1,444 @@
+/* ============================================================================
+   SURFACES (ox_lib replacement)
+   Context menu, list menu, input dialog, confirmation dialog, skill check,
+   radial menu. Prefix .sf-, requires te-tokens.css and te-ui.css.
+
+   The visual model is the class .dlg from the HUD preview: 340 px wide
+   window, hairline as border, in the head the green start piece of the scale
+   and on the right the light key badge.
+
+   FiveM's CEF is Chromium 103: no :has(), no nesting, no color-mix, no
+   container queries. No backdrop-filter. Only transform and opacity are
+   animated; colour changes on hover are transitions, not motion.
+
+   Green appears exactly twice: the scale piece in the window head and the one
+   primary button of a dialog (.te-btn--primary from the system).
+   ============================================================================ */
+
+/* Local tokens. The system sets the focus ring and the hover surface as raw
+   values in the components (rgba(255,255,255,.42) etc.) and has no token for
+   them. Here they stand once and apply to all surfaces; both sit on
+   chalk-100, the text colour of the system. They really belong in
+   te-tokens.css. */
+.sf-root,
+.sf-dropdown{
+  --sf-ring:rgba(240,241,239,.42);
+  --sf-ring-soft:rgba(240,241,239,.08);
+  --sf-hover:var(--te-line-soft);
+  --sf-win:21.25rem;                       /* 340 px, the size of the model */
+}
+
+.sf-root{
+  position:fixed; inset:0; z-index:var(--te-z-modal);
+  pointer-events:none;                     /* only the windows themselves catch the mouse */
+  font-family:var(--te-font); font-size:var(--te-t-body);
+  line-height:var(--te-lh-body); color:var(--te-fg);
+}
+
+/* Helper field for the clipboard, never visible. */
+.sf-clipboard{ position:fixed; left:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none; }
+
+/* ==========================================================================
+   1 · ENTRANCE
+   Menus are opened by key and often: only a short fade. Dialogs come
+   occasionally: fade plus a slight growth from the centre.
+   A one-time entrance is never interrupted, hence keyframes.
+   ========================================================================== */
+@keyframes sf-fade{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes sf-pop{ from{ opacity:0; transform:scale(.96) } to{ opacity:1; transform:scale(1) } }
+@keyframes sf-drop{ from{ opacity:0; transform:scale(.97) } to{ opacity:1; transform:scale(1) } }
+
+/* ==========================================================================
+   2 · WINDOW
+   ========================================================================== */
+.sf-win{
+  position:relative; display:flex; flex-direction:column;
+  width:var(--sf-win); max-width:calc(100vw - 2 * var(--te-s6));
+  max-height:calc(100vh - 2 * var(--te-s6));
+  overflow:hidden; pointer-events:auto;
+  background:var(--te-panel);
+  border:1px solid var(--te-line-hard);
+  border-radius:var(--te-r-panel);
+  box-shadow:var(--te-shadow-panel);
+  animation:sf-fade 120ms var(--te-ease-out) both;
+}
+.sf-win.sf-pop{ animation:sf-pop var(--te-enter) var(--te-ease-out) both; }
+.sf-win--xs{ width:var(--sf-win); }
+.sf-win--sm{ width:24rem; }
+.sf-win--md{ width:27.5rem; }
+.sf-win--lg{ width:35rem; }
+.sf-win--xl{ width:45rem; }
+
+.sf-head{
+  display:flex; align-items:center; gap:var(--te-s2); flex-shrink:0;
+  padding:12px 14px; min-height:49px;
+  border-bottom:1px solid var(--te-line);
+  /* The start piece of the scale: 26 px of accent at the top edge, as in the panel. */
+  background-image:linear-gradient(90deg, var(--te-accent) 0 26px, transparent 26px);
+  background-size:100% 2px; background-repeat:no-repeat;
+}
+.sf-head__title{ flex:1; min-width:0; margin:0; color:var(--te-fg); overflow-wrap:anywhere; }
+.sf-head__back{
+  flex-shrink:0; width:24px; height:24px; padding:0; margin-left:-4px;
+  display:grid; place-items:center; cursor:pointer;
+  background:none; border:0; border-radius:var(--te-r-chip); color:var(--te-fg-3);
+  transition:color var(--te-base) ease, background-color var(--te-base) ease;
+}
+.sf-head__back svg{ width:16px; height:16px; }
+.sf-head__back:hover{ color:var(--te-fg); background:var(--sf-hover); }
+.sf-head__back:focus-visible{ outline:none; color:var(--te-fg); box-shadow:0 0 0 2px var(--sf-ring); }
+
+/* Key badge: light on dark, so it reads as a key at a glance. */
+.sf-key{
+  flex-shrink:0; display:inline-grid; place-items:center;
+  min-width:24px; height:24px; padding:0 6px; border:0;
+  border-radius:var(--te-r-chip);
+  background:var(--te-fg); color:var(--te-accent-ink);
+  font-family:var(--te-mono); font-size:var(--te-t-meta); font-weight:500; line-height:1;
+}
+button.sf-key{ cursor:pointer; transition:background-color var(--te-base) ease, transform var(--te-fast) var(--te-ease-out); }
+button.sf-key:hover{ background:var(--te-fg-2); }
+button.sf-key:active{ transform:scale(.97); }
+button.sf-key:focus-visible{ outline:none; box-shadow:0 0 0 2px var(--te-panel), 0 0 0 4px var(--sf-ring); }
+.sf-key--lg{ min-width:2.5rem; height:2.5rem; padding:0 .6rem; font-size:var(--te-t-h2);
+  border-radius:var(--te-r-ctrl); }
+
+/* ==========================================================================
+   3 · LIST (context menu and list menu)
+   The selection is neutral and the most prominent element of the list.
+   ========================================================================== */
+.sf-list{
+  list-style:none; margin:0; padding:6px;
+  display:flex; flex-direction:column; gap:2px;
+  min-height:0; overflow-y:auto;
+}
+.sf-list > li{ display:block; }
+
+.sf-row{
+  position:relative; display:flex; align-items:center; gap:var(--te-s3);
+  width:100%; padding:9px 10px; margin:0;
+  border:0; border-radius:var(--te-r-ctrl);
+  background:none; color:var(--te-fg-2);
+  font:inherit; text-align:left; cursor:pointer;
+  transition:background-color var(--te-base) ease, color var(--te-base) ease;
+}
+.sf-row--static{ cursor:default; }
+.sf-row.is-active{ background:var(--te-raised); color:var(--te-fg); }
+.sf-row:focus{ outline:none; }
+.sf-row:focus-visible{ box-shadow:inset 0 0 0 1px var(--sf-ring); }
+.sf-row.is-disabled{ opacity:.45; cursor:not-allowed; }
+.sf-row.is-readonly{ cursor:default; }
+
+.sf-row__main{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.sf-row__title{ display:block; font-size:var(--te-t-ui); font-weight:var(--te-w-ui);
+  line-height:var(--te-lh-ui); overflow-wrap:anywhere; }
+.sf-row__desc{ display:block; font-size:var(--te-t-meta); line-height:1.45;
+  color:var(--te-fg-3); overflow-wrap:anywhere; }
+.sf-row__title strong, .sf-row__desc strong{ font-weight:var(--te-w-primary); color:var(--te-fg); }
+.sf-row__arrow{ flex-shrink:0; width:16px; height:16px; color:var(--te-fg-4);
+  transition:color var(--te-base) ease; }
+.sf-row.is-active .sf-row__arrow{ color:var(--te-fg-2); }
+
+.sf-row__icon{ flex:0 0 28px; width:28px; height:28px; display:grid; place-items:center; }
+.sf-icon{ flex-shrink:0; width:18px; height:18px; color:var(--te-fg-3); }
+.sf-icon--set{ display:inline-flex; }
+.sf-icon--set svg{ width:100%; height:100%; }
+.sf-icon--img{ width:28px; height:28px; object-fit:contain; border-radius:var(--te-r-chip); }
+.sf-row.is-active .sf-icon{ color:var(--te-fg); }
+
+/* Bar 0-100: neutrally filled, progress is not success. */
+.sf-bar{ display:block; width:100%; height:4px; margin-top:2px; overflow:hidden;
+  border-radius:999px; background:var(--te-gauge-track); }
+.sf-bar__fill{ display:block; height:100%; border-radius:999px; background:var(--te-gauge-ok); }
+
+/* Values of an entry in the list menu: ‹ value › 2/4 */
+.sf-row__values{ flex:0 1 auto; min-width:0; max-width:58%; display:flex; align-items:center; gap:4px;
+  font-size:var(--te-t-body); color:var(--te-fg-3); }
+.sf-row.is-active .sf-row__values{ color:var(--te-fg); }
+.sf-row__value{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sf-row__step{ flex-shrink:0; width:14px; height:14px; color:var(--te-fg-4); }
+.sf-row.is-active .sf-row__step{ color:var(--te-fg-2); }
+.sf-row__count{ flex-shrink:0; margin-left:4px; font-size:var(--te-t-caps); color:var(--te-fg-3); }
+
+/* Checkbox in the list menu: set = light surface with dark tick, no green. */
+.sf-check{ flex-shrink:0; width:18px; height:18px; display:grid; place-items:center;
+  border-radius:var(--te-r-chip); background:var(--te-sunk);
+  border:1px solid var(--te-line-hard); color:var(--te-accent-ink); }
+.sf-check.is-on{ background:var(--te-fg); border-color:var(--te-fg); }
+.sf-check svg{ width:13px; height:13px; stroke-width:2.5; }
+
+.sf-foot{ flex-shrink:0; margin:0; padding:10px 14px; min-height:calc(2 * 1.45em + 20px);
+  border-top:1px solid var(--te-line);
+  font-size:var(--te-t-meta); line-height:1.45; color:var(--te-fg-2); overflow-wrap:anywhere; }
+
+/* ==========================================================================
+   4 · CONTEXT MENU
+   Sits right of centre, where it sat in ox_lib - the character stays visible.
+   ========================================================================== */
+.sf-context{ position:absolute; top:15%; right:25%; display:flex; align-items:flex-start;
+  gap:var(--te-s2); }
+.sf-context .sf-win{ max-height:70vh; }
+
+/* Extra details of the entry under the pointer, left of the window. */
+.sf-detail{
+  width:15rem; flex-shrink:0; overflow:hidden; pointer-events:none;
+  background:var(--te-panel); border:1px solid var(--te-line-hard);
+  border-radius:var(--te-r-panel); box-shadow:var(--te-shadow-pop);
+  animation:sf-fade 120ms var(--te-ease-out) both;
+}
+.sf-detail__image{ display:block; width:100%; max-height:9rem; object-fit:cover;
+  border-bottom:1px solid var(--te-line); }
+.sf-detail__list{ margin:0; padding:10px 14px; display:flex; flex-direction:column; gap:8px; }
+.sf-detail__row{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  column-gap:var(--te-s3); row-gap:3px; }
+.sf-detail__row dt{ font-size:var(--te-t-meta); color:var(--te-fg-3); }
+.sf-detail__row dd{ margin:0; font-size:var(--te-t-body); font-weight:var(--te-w-ui);
+  color:var(--te-fg); text-align:right; overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums; }
+.sf-detail__row .sf-bar{ flex-basis:100%; margin-top:0; }
+
+/* ==========================================================================
+   5 · LIST MENU
+   ========================================================================== */
+.sf-menu{ position:absolute; margin:var(--te-s6); }
+.sf-menu[data-position="top-left"]{ top:0; left:0; }
+.sf-menu[data-position="top-right"]{ top:0; right:0; }
+.sf-menu[data-position="bottom-left"]{ bottom:0; left:0; }
+.sf-menu[data-position="bottom-right"]{ bottom:0; right:0; }
+.sf-menu .sf-list{ max-height:26rem; }
+
+/* ==========================================================================
+   6 · DIALOGS (input and confirmation)
+   The background is darkened, not blurred.
+   ========================================================================== */
+.sf-modal{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  padding:var(--te-s6); pointer-events:auto;
+  background:var(--te-scrim);
+  animation:sf-fade var(--te-enter) ease both;
+}
+.sf-modal--top{ align-items:flex-start; padding-top:16vh; }
+
+.sf-body{ min-height:0; overflow-y:auto; padding:14px;
+  display:flex; flex-direction:column; gap:var(--te-s3); }
+.sf-body--short{ max-height:40vh; }
+
+.sf-actions{ flex-shrink:0; display:flex; justify-content:flex-end; gap:var(--te-s2);
+  padding:4px 14px 14px; }
+
+/* Text from the script: paragraphs, **bold**, lists. */
+.sf-rich{ display:flex; flex-direction:column; gap:10px;
+  font-size:var(--te-t-body); line-height:var(--te-lh-body); color:var(--te-fg-2);
+  overflow-wrap:anywhere; user-select:text; }
+.sf-rich p{ margin:0; }
+.sf-rich strong{ font-weight:var(--te-w-primary); color:var(--te-fg); }
+.sf-rich__head{ font-family:var(--te-font-display); font-size:var(--te-t-h3);
+  font-weight:var(--te-w-title); line-height:var(--te-lh-h3); color:var(--te-fg); }
+.sf-rich__list{ margin:0; padding-left:1.25em; display:flex; flex-direction:column; gap:4px; }
+.sf-rich__list li::marker{ color:var(--te-fg-3); }
+
+/* ==========================================================================
+   7 · FORM FIELDS
+   The fields themselves are .te-field from the system; here only what is missing.
+   ========================================================================== */
+.sf-field{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.sf-field__head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--te-s3); }
+.sf-label{ font-size:var(--te-t-meta); line-height:1.35; color:var(--te-fg-2); }
+.sf-label__req{ color:var(--te-fg-3); }
+.sf-hint{ font-size:var(--te-t-meta); line-height:1.45; color:var(--te-fg-3); }
+.sf-error{ font-size:var(--te-t-meta); line-height:1.45; color:var(--te-bad-text); }
+.sf-slider__value{ font-size:var(--te-t-meta); color:var(--te-fg); }
+
+.sf-body .te-field{ border-color:var(--te-line-hard); }
+.sf-body .te-field.te-field--invalid{ border-color:var(--te-bad-edge); }
+.sf-body .te-field input:disabled{ color:var(--te-fg-4); cursor:not-allowed; }
+
+/* Number field without the browser's arrows. */
+.sf-body input[type="number"]::-webkit-inner-spin-button,
+.sf-body input[type="number"]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+
+/* Date and time are native fields. 'color-scheme' brings the browser's dark
+   picker and light calendar icon. */
+.sf-native input{ color-scheme:dark; cursor:text; }
+.sf-native input::-webkit-calendar-picker-indicator{ cursor:pointer; opacity:.7; }
+.sf-native input::-webkit-calendar-picker-indicator:hover{ opacity:1; }
+.sf-range{ display:flex; align-items:center; gap:var(--te-s2); }
+.sf-range .te-field{ flex:1 1 0; min-width:0; padding:0 var(--te-s2); }
+.sf-range__to{ flex-shrink:0; font-size:var(--te-t-meta); color:var(--te-fg-3); }
+
+/* Multi-line field */
+.sf-area.te-field{ height:auto; padding:8px var(--te-s3); align-items:stretch; }
+.sf-area textarea{
+  flex:1; min-width:0; width:100%; resize:none; padding:0; margin:0;
+  background:none; border:0; outline:none;
+  color:var(--te-fg); caret-color:var(--te-accent-hi);
+  font-family:var(--te-font); font-size:var(--te-t-body); font-weight:var(--te-w-ui);
+  line-height:1.5; user-select:text;
+}
+.sf-area textarea::placeholder{ color:var(--te-fg-3); }
+
+/* "Show" in the password field */
+.sf-reveal{ flex-shrink:0; padding:2px 6px; margin-right:-6px; cursor:pointer;
+  background:none; border:0; border-radius:var(--te-r-chip);
+  font:inherit; font-size:var(--te-t-meta); color:var(--te-fg-3);
+  transition:color var(--te-base) ease; }
+.sf-reveal:hover{ color:var(--te-fg); }
+.sf-reveal:focus-visible{ outline:none; color:var(--te-fg); box-shadow:0 0 0 2px var(--sf-ring); }
+
+/* Checkbox in the form. Native field with its own look: space bar, label and
+   screen reading come from the browser. */
+.sf-checkline{ display:flex; align-items:center; gap:10px; cursor:pointer;
+  font-size:var(--te-t-body); color:var(--te-fg-2); }
+.sf-checkbox{
+  -webkit-appearance:none; appearance:none; flex-shrink:0; position:relative;
+  width:18px; height:18px; margin:0; cursor:pointer;
+  border-radius:var(--te-r-chip); background:var(--te-sunk);
+  border:1px solid var(--te-line-hard); box-shadow:var(--te-shadow-sunk);
+  transition:background-color var(--te-base) ease, border-color var(--te-base) ease;
+}
+.sf-checkbox:checked{ background:var(--te-fg); border-color:var(--te-fg); box-shadow:none; }
+.sf-checkbox:checked::after{
+  content:""; position:absolute; left:5px; top:1px; width:5px; height:10px;
+  border:solid var(--te-accent-ink); border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+.sf-checkbox:focus-visible{ outline:none; box-shadow:0 0 0 2px var(--te-panel), 0 0 0 4px var(--sf-ring); }
+.sf-checkbox:disabled{ opacity:.45; cursor:not-allowed; }
+
+/* Select field: a <button>, hence width and alignment explicitly (what a
+   button imposes on its children depends on the Chromium version). */
+.sf-select{ width:100%; margin:0; font:inherit; text-align:left; color:var(--te-fg);
+  align-items:center; justify-content:flex-start; }
+.sf-select:focus-visible{ outline:none; border-color:var(--te-line-hard);
+  box-shadow:var(--te-shadow-sunk), 0 0 0 3px var(--sf-ring-soft); }
+.sf-select:disabled{ cursor:not-allowed; opacity:.5; }
+.sf-select__value{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:var(--te-t-body); font-weight:var(--te-w-ui); color:var(--te-fg); }
+.sf-select__value.is-empty{ color:var(--te-fg-3); }
+.sf-select__chevron{ flex-shrink:0; width:15px; height:15px;
+  transition:transform 180ms var(--te-ease-in-out); }
+.sf-select.is-open .sf-select__chevron{ transform:rotate(180deg); }
+.sf-select__clear{ flex-shrink:0; display:grid; place-items:center; width:20px; height:20px;
+  border-radius:var(--te-r-chip); cursor:pointer; }
+.sf-select__clear:hover{ background:var(--sf-hover); }
+.sf-select__clear:hover svg{ color:var(--te-fg); }
+.sf-select__clear svg{ width:13px; height:13px; }
+
+/* The list hangs on <body> (portal) and is placed at the field by JS. */
+.sf-dropdown.te-dropdown__menu{
+  position:fixed; right:auto; z-index:calc(var(--te-z-modal) + 10);
+  display:flex; flex-direction:column; pointer-events:auto;
+  transform-origin:top center;
+  animation:sf-drop 150ms var(--te-ease-out) both;
+}
+.sf-dropdown.sf-dropdown--up{ transform-origin:bottom center; }
+.sf-dropdown__list{ min-height:0; overflow-y:auto; padding:4px; }
+.sf-dropdown .te-dropdown__item{ padding:8px 9px; border-radius:var(--te-r-btn-sm); }
+.sf-dropdown .te-dropdown__item.is-active{ background:var(--te-raised); color:var(--te-fg); }
+.sf-dropdown .te-dropdown__item.is-blocked{ opacity:.45; cursor:not-allowed; }
+.sf-dropdown .te-dropdown__item svg{ flex-shrink:0; }
+.sf-dropdown__label{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; line-height:1.35; }
+.sf-dropdown__search{ flex-shrink:0; padding:8px 12px; border-bottom:1px solid var(--te-line); }
+.sf-dropdown__search input{ width:100%; padding:0; background:none; border:0; outline:none;
+  color:var(--te-fg); caret-color:var(--te-accent-hi);
+  font-family:var(--te-font); font-size:var(--te-t-body); user-select:text; }
+.sf-dropdown__search input::placeholder{ color:var(--te-fg-3); }
+.sf-dropdown__empty{ padding:10px 9px; font-size:var(--te-t-meta); color:var(--te-fg-3); }
+
+/* Colour field: swatch shows the value, next to it the value as text, below the sliders. */
+.sf-color{ display:flex; flex-direction:column; gap:10px; }
+.sf-color__line{ display:flex; align-items:center; gap:var(--te-s2); }
+.sf-color__hex{ flex:1 1 0; min-width:0; }
+.sf-color__swatch{
+  flex-shrink:0; width:var(--te-h-field); height:var(--te-h-field); padding:3px; margin:0; cursor:pointer;
+  background:var(--te-sunk); border:1px solid var(--te-line-hard); border-radius:var(--te-r-ctrl);
+  transition:transform var(--te-fast) var(--te-ease-out);
+}
+.sf-color__swatch:active{ transform:scale(.97); }
+.sf-color__swatch:focus-visible{ outline:none; box-shadow:0 0 0 3px var(--sf-ring-soft), 0 0 0 1px var(--sf-ring); }
+.sf-color__fill{ display:block; width:100%; height:100%; border-radius:var(--te-r-chip);
+  background:var(--te-raised); }
+.sf-color__sliders{ display:flex; flex-direction:column; gap:10px; padding:10px 12px;
+  background:var(--te-sunk); border-radius:var(--te-r-ctrl); }
+.sf-color__sliders .te-label{ color:var(--te-fg-3); }
+
+/* ==========================================================================
+   8 · SKILL CHECK
+   Dark disc, so track and zone are readable over any scene.
+   The hand turns by transform, set from the rAF loop.
+   ========================================================================== */
+.sf-skill{ position:absolute; left:50%; top:50%; width:11.5rem; height:11.5rem;
+  margin:-5.75rem 0 0 -5.75rem;
+  animation:sf-fade 120ms var(--te-ease-out) both; }
+.sf-skill__dial{ display:block; width:100%; height:100%; }
+.sf-skill__disc{ fill:var(--te-panel); stroke:var(--te-line-hard); stroke-width:1; }
+.sf-skill__track{ fill:none; stroke:var(--te-bark-700); stroke-width:14; }
+.sf-skill__zone{ fill:none; stroke:var(--te-fg); stroke-width:14; }
+.sf-skill__hand{ position:absolute; inset:0; }
+/* The line reaches beyond the track and has a dark edge: so it stays visible
+   even INSIDE the bright zone. */
+.sf-skill__tick{ position:absolute; left:50%; top:5.5%; width:5px; height:18%; margin-left:-2.5px;
+  border-radius:3px; background:var(--te-fg); border:1px solid var(--te-bark-950);
+  box-shadow:0 1px 3px var(--te-bark-950); }
+.sf-skill__center{ position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px; }
+.sf-skill__rounds{ font-size:var(--te-t-meta); color:var(--te-fg-3); line-height:1; }
+
+/* ==========================================================================
+   9 · RADIAL MENU
+   Modelled on a clothing wheel: opaque, glass fields, the highlighted field
+   as a glowing button. All colours come from ONE accent colour of the player
+   (Radial.jsx, palette). Sizes in --u: 1 px at 1080p, grows along.
+   The only glow (SVG filter) sits on the one highlighted field.
+   ========================================================================== */
+.sf-radial{
+  --u:calc(min(100vw / 1920, 100vh / 1080) * var(--rd-scale, 1));
+  --rd-size:calc(540 * var(--u));
+  --rd-bg1:#010301; --rd-text:#f2fff4; --rd-muted:#8fa894;
+  position:absolute; left:var(--rd-x, 50%); top:50%; width:var(--rd-size); height:var(--rd-size);
+  transform:translate(-50%, -50%);
+  pointer-events:auto; color:var(--rd-text); font-family:var(--te-font);
+  animation:sf-fade 120ms var(--te-ease-out) both;
+  transition:opacity 120ms var(--te-ease-out); }
+.sf-radial.is-leaving{ opacity:0; pointer-events:none; }
+/* Preview in the HUD menu: view only, below the settings window. */
+.sf-root--preview{ z-index:19; }
+.sf-radial.is-preview, .sf-radial.is-preview *{ pointer-events:none; }
+.sf-radial__ring{ display:block; width:var(--rd-size); height:var(--rd-size); overflow:visible; }
+
+.sf-radial__disc{ stroke:rgba(var(--rd-border-rgb),.9); stroke-width:2; }
+
+.sf-radial__seg{ cursor:pointer; outline:none; color:#cfe3d4; }
+.sf-radial__shape{ fill:rgba(var(--rd-glass-rgb),.055); stroke:rgba(var(--rd-glass-rgb),.16); stroke-width:1.4;
+  transition:fill .12s ease, stroke .12s ease; }
+.sf-radial__label{ fill:var(--rd-muted); font-size:12px; font-weight:700; letter-spacing:.03em;
+  text-transform:uppercase; pointer-events:none; transition:fill .12s ease; }
+.sf-radial__icon, .sf-radial__badge-icon{ fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.sf-radial__seg.is-on, .sf-radial__seg:focus-visible{ color:var(--rd-on); }
+.sf-radial__seg.is-on .sf-radial__shape, .sf-radial__seg:focus-visible .sf-radial__shape{
+  fill:url(#rdHot); stroke:var(--rd-accent); stroke-width:2; filter:url(#rdGlow); }
+.sf-radial__seg.is-on .sf-radial__label, .sf-radial__seg:focus-visible .sf-radial__label{ fill:var(--rd-on); }
+
+.sf-radial__hub{ cursor:pointer; outline:none; }
+.sf-radial__hub-ring{ fill:none; stroke:rgba(var(--rd-border-rgb),.7); stroke-width:1.2; }
+.sf-radial__hub-disc{ stroke:rgba(var(--rd-glass-rgb),.18); stroke-width:1.5; transition:stroke .12s ease; }
+.sf-radial__hub.is-on .sf-radial__hub-disc, .sf-radial__hub:focus-visible .sf-radial__hub-disc{
+  stroke:var(--rd-accent); stroke-width:2; }
+.sf-radial__badge{ fill:url(#rdHot); stroke:rgba(255,255,255,.2); stroke-width:1; }
+.sf-radial__badge-icon{ color:var(--rd-on); }
+.sf-radial__logo{ opacity:.95; }
+.sf-radial__hub-title{ fill:var(--rd-text); font-size:16px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.sf-radial__hub-sub{ fill:var(--rd-muted); font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+
+.sf-radial__hub-desc{ fill:var(--rd-muted); font-size:12px; font-weight:500; }
+
+/* ==========================================================================
+   10 · REDUCED MOTION
+   Gentler, not nothing: the fades stay, growth and press are dropped.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .sf-win.sf-pop{ animation-name:sf-fade; }
+  .sf-dropdown.te-dropdown__menu{ animation-name:sf-fade; }
+  button.sf-key:active, .sf-color__swatch:active{ transform:none; }
+  .sf-select__chevron{ transition:none; }
+}

@@ -1,0 +1,13 @@
+/* The UI fonts come from te-ui/te-fonts.css (linked in index.html).
+   This file only holds the one font that belongs to this resource.
+
+   Handwriting for the signatures on the contract. It is document content,
+   not a UI font, and therefore stays alongside Fira.
+   font-display: block, so the signature does not visibly switch. */
+@font-face {
+    font-family: 'Homemade Apple';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('../assets/fonts/HomemadeApple.ttf') format('truetype');
+}

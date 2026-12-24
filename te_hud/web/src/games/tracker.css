@@ -1,0 +1,72 @@
+/* ----------------------------------------------------------- Tracker (tracker)
+   The circuit board is a recessed surface, the solder points are round buttons
+   on it. Lighting up and hits stay neutral (chalk), mistakes in danger; green
+   belongs to the scale on the panel. Motion only through transform, opacity
+   and box-shadow. */
+
+.gm-root .bg-tracker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--te-s4);
+    padding: var(--te-s5) var(--te-s6) var(--te-s4);
+    border-radius: var(--te-r-ctrl);
+    background: var(--te-sunk);
+    box-shadow: var(--te-shadow-sunk), inset 0 0 0 1px var(--te-line);
+}
+
+/* Status lamp of the tracker: lit while it tests itself. */
+.gm-root .bg-tracker__led {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--te-fg-3);
+    opacity: .35;
+    transition: opacity var(--te-base) ease;
+}
+.gm-root .bg-tracker__led.is-on {
+    background: var(--te-warn);
+    opacity: 1;
+}
+
+.gm-root .bg-tracker__pads { display: grid; gap: var(--te-s4) var(--te-s5); }
+
+.gm-root .bg-tracker__pad {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    padding: 0;
+    border: 1px solid var(--te-line-hard);
+    border-radius: 50%;
+    background: var(--te-pop);
+    box-shadow: var(--te-bevel-btn);
+    color: var(--te-fg-3);
+    cursor: pointer;
+    transition: transform 90ms var(--te-ease-out), box-shadow 120ms ease, background 120ms ease, color 120ms ease;
+}
+.gm-root .bg-tracker__pad:active { transform: scale(.96); }
+.gm-root .bg-tracker.is-watching .bg-tracker__pad { cursor: default; }
+
+.gm-root .bg-tracker__num { font-family: var(--te-mono); font-size: var(--te-t-ui); }
+
+.gm-root .bg-tracker__pad.is-lit {
+    background: var(--te-fg);
+    color: var(--te-accent-ink);
+    box-shadow: 0 0 0 4px rgba(240, 241, 239, .14), 0 0 18px rgba(240, 241, 239, .35);
+}
+.gm-root .bg-tracker__pad.is-hit {
+    background: rgba(240, 241, 239, .28);
+    color: var(--te-fg);
+}
+.gm-root .bg-tracker__pad.is-wrong {
+    background: var(--te-bad-wash);
+    border-color: var(--te-bad-edge);
+    color: var(--te-bad);
+}

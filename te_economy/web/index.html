@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>te_economy</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="te-ui/te-ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="te">
+<div class="ec-stage te-hidden" id="stage">
+  <section class="te-panel ec-window" role="dialog" aria-modal="true" aria-labelledby="ec-title">
+    <header class="te-masthead">
+      <span class="te-masthead__scale"></span>
+      <span class="te-mark" data-icon="cash"></span>
+      <div class="te-masthead__titles">
+        <div class="te-h2" id="ec-title" data-t="ui.title"></div>
+        <div class="te-masthead__sub" id="ec-sub"></div>
+      </div>
+      <div class="te-masthead__right">
+        <img class="te-logo" data-te-logo alt="" hidden>
+        <button type="button" class="te-btn te-btn--ghost te-btn--icon" id="ec-close" data-t-label="ui.close"><span data-icon="close"></span></button>
+      </div>
+    </header>
+    <div class="te-tabs ec-tabs" role="tablist">
+      <button type="button" class="te-tab" role="tab" data-tab="prices" aria-selected="true"><span data-t="ui.tab.prices"></span><span class="te-tab__count" id="ec-count-prices"></span></button>
+      <button type="button" class="te-tab" role="tab" data-tab="categories" aria-selected="false"><span data-t="ui.tab.categories"></span><span class="te-tab__count" id="ec-count-categories"></span></button>
+      <button type="button" class="te-tab" role="tab" data-tab="revisions" aria-selected="false"><span data-t="ui.tab.revisions"></span></button>
+    </div>
+    <div class="te-panel__body">
+      <div class="te-panel__content ec-main">
+        <div class="ec-toolbar" id="ec-toolbar">
+          <label class="te-field ec-search"><span data-icon="search"></span><input type="text" id="ec-search" autocomplete="off" data-t-placeholder="ui.search"></label>
+          <label class="ec-select"><span class="te-label" data-t="ui.filter.category"></span><select id="ec-category"></select></label>
+          <label class="ec-select"><span class="te-label" data-t="ui.filter.resource"></span><select id="ec-resource"></select></label>
+          <label class="ec-select"><span class="te-label" data-t="ui.col.value"></span><select id="ec-origin"></select></label>
+        </div>
+        <div class="ec-list" id="ec-list" role="list"></div>
+        <div class="te-empty te-hidden" id="ec-empty"><span data-icon="search"></span><div class="te-empty__text" data-t="ui.empty"></div></div>
+      </div>
+      <aside class="ec-side" id="ec-side">
+        <div class="te-meta ec-none" id="ec-none"></div>
+        <div class="ec-editor te-hidden" id="ec-editor">
+          <div class="ec-ed-body">
+          <div class="te-label te-label--caps" id="ec-ed-kind"></div>
+          <div class="ec-ed-key" id="ec-ed-key"></div>
+          <div class="te-meta" id="ec-ed-label"></div>
+          <div class="ec-facts" id="ec-ed-facts"></div>
+          <label class="ec-input" id="ec-ed-value-wrap"><span class="te-label" id="ec-ed-value-label"></span>
+            <input type="number" step="any" id="ec-ed-value" inputmode="decimal"></label>
+          <div class="te-meta" id="ec-ed-range"></div>
+          <div class="ec-changes te-hidden" id="ec-ed-changes"></div>
+          <label class="ec-input"><span class="te-label" data-t="ui.comment"></span>
+            <textarea id="ec-ed-comment" rows="3" maxlength="255" data-t-placeholder="ui.comment_hint"></textarea></label>
+          </div>
+          <div class="ec-ed-foot">
+          <div class="te-meta ec-error" id="ec-ed-error" role="alert"></div>
+          <button type="button" class="te-btn te-btn--secondary te-btn--block te-hidden" id="ec-ed-reset"><span data-icon="left"></span><span data-t="ui.reset"></span></button>
+          <button type="button" class="te-btn te-btn--primary te-btn--block te-btn--lg" id="ec-ed-save"><span data-icon="check"></span><span id="ec-ed-save-text"></span></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="te-scrim te-hidden" id="ec-confirm">
+      <div class="te-modal" role="alertdialog" aria-modal="true" aria-labelledby="ec-confirm-title" aria-describedby="ec-confirm-text">
+        <div class="te-modal__head">
+          <div class="te-h2" id="ec-confirm-title"></div>
+          <div class="te-modal__desc" id="ec-confirm-text"></div>
+        </div>
+        <div class="te-modal__body ec-confirm__btns">
+          <button type="button" class="te-btn te-btn--secondary" id="ec-confirm-no" data-t="ui.cancel"></button>
+          <button type="button" class="te-btn te-btn--danger" id="ec-confirm-yes"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="te-ui/te-icons.js"></script>
+<script src="te-ui/te-mesh.js"></script>
+<script src="te-ui/te-ui.js"></script>
+<script src="menu-model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

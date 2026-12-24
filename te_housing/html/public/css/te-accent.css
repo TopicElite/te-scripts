@@ -1,0 +1,94 @@
+/* ============================================================================
+   te_housing, more accent.
+   TE UI 5 uses the accent sparingly. te_housing deliberately stretches it:
+   selected and finished items and the header carry the accent tone, which
+   follows the theme from te_bridge. Only tokens (--te-accent*), no colours.
+   ============================================================================ */
+
+/* Header: the scale fades out across the full width in the accent tone, the line
+   below it starts in the accent. */
+body.te .te-masthead .te-masthead__scale {
+    background-image: repeating-linear-gradient(90deg, var(--te-mesh-node) 0 1px, transparent 1px 9px);
+    -webkit-mask-image: linear-gradient(90deg, #000, transparent 72%);
+            mask-image: linear-gradient(90deg, #000, transparent 72%);
+}
+body.te .te-masthead::after {
+    background: linear-gradient(90deg, var(--te-accent) 0 34px, var(--te-accent-edge) 34px 30%, var(--te-line-soft) 62% 100%);
+}
+
+/* Selected rows and tiles. */
+body.te .te-item.is-selected {
+    background: var(--te-accent-wash);
+    box-shadow: inset 0 0 0 1px var(--te-accent-edge);
+}
+body.te .te-item.is-selected::before { background: var(--te-accent); }
+body.te .te-item.is-selected .tem-icon,
+body.te .te-item.is-selected .tem-arrow { color: var(--te-accent-hi); }
+
+body.te .te-tile:hover { border-color: var(--te-accent-edge); }
+body.te .te-tile.is-selected {
+    background: var(--te-accent-wash);
+    border-color: var(--te-accent-edge);
+    box-shadow: inset 0 0 0 1px var(--te-accent-edge);
+}
+body.te .te-tile__price { color: var(--te-accent-hi); border-color: var(--te-accent-edge); }
+body.te .te-tile.is-locked .te-tile__price { color: var(--te-fg-3); border-color: var(--te-line); }
+
+/* Segmented control: the active side. */
+body.te .te-segment button.is-active {
+    color: var(--te-accent-hi);
+    background: var(--te-accent-wash);
+    box-shadow: inset 0 0 0 1px var(--te-accent-edge);
+}
+
+/* Fields while typing. */
+body.te .te-field:focus-within {
+    border-color: var(--te-accent-edge);
+    box-shadow: var(--te-shadow-sunk), 0 0 0 3px var(--te-accent-wash);
+}
+
+/* Done, set, ready. */
+body.te .te-status--ok {
+    color: var(--te-accent-hi);
+    background: var(--te-accent-wash);
+    border-color: var(--te-accent-edge);
+}
+body.te .te-status--ok .te-status__dot { background: var(--te-accent); }
+
+/* Subheadings carry a short accent dash in front. */
+#te-menu .tem-section,
+#te-creator .cr-kicker,
+#te-creator .cr-list__head {
+    display: flex;
+    align-items: center;
+    gap: var(--te-s2);
+}
+#te-menu .tem-section::before,
+#te-creator .cr-kicker::before,
+#te-creator .cr-list__head::before {
+    content: "";
+    flex-shrink: 0;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--te-accent);
+}
+
+/* Build mode: account balance and the tile icons. */
+#te-builder .te-masthead__ctx-val { color: var(--te-accent-hi); }
+#te-builder .te-tile:not(.is-locked) .te-tile__art { color: var(--te-accent-lo); }
+#te-builder .te-tile:not(.is-locked):hover .te-tile__art { color: var(--te-accent-hi); }
+
+/* Creator: a spot that is set also shows it on the border of its row. */
+#te-creator .cr-spot.is-set { border-color: var(--te-accent-edge); }
+
+/* House menu: the line left of the row headers and the storage fill level. */
+/* The house UI's rules are longer than any here; without !important nothing
+   would take effect at these two places. */
+body.te .hs-panel ._stroke:not([style]) { background: var(--te-accent) !important; }
+body.te .hs-panel ._lower-fill { background: var(--te-accent) !important; }
+body.te .hs-panel .te-segment button.is-active {
+    color: var(--te-accent-hi) !important;
+    background: var(--te-accent-wash) !important;
+    box-shadow: inset 0 0 0 1px var(--te-accent-edge) !important;
+}

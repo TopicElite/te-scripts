@@ -1,0 +1,13 @@
+@media (max-width:699px){
+  .sk-top{ gap:10px; height:52px; padding:0 12px; }
+  .sk-logo span, .sk-mine b{ display:none; }
+  .sk-tabs{ flex:1; justify-content:center; }
+  .sk-stage{ padding:12px 12px 30px; }
+  .sk-card{ max-width:100%; }
+  .sk-form{ padding:18px 16px 40px; }
+  .sk-wait{ width:100%; max-width:400px; padding-left:16px; padding-right:16px; }
+  .sk-list{ padding-bottom:26px; }
+  .sk-chat{ background:var(--sk-bg); }
+  .sk-chat > .ph-back{ margin:8px 0 0 10px; color:var(--sk-text); }
+  .sk-input{ margin:10px 12px 30px; }
+}

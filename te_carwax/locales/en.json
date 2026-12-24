@@ -1,0 +1,49 @@
+{
+    "notify_busy":            "Please wait...",
+    "notify_player":          "Error: player not found.",
+    "notify_invalid":         "Invalid request.",
+    "notify_service":         "Invalid service.",
+    "notify_vehicle":         "Vehicle not found.",
+    "notify_distance":        "Vehicle too far away.",
+    "notify_notOwned":        "Vehicle is not registered.",
+    "notify_noJob":           "Wrong job.",
+    "notify_noItem":          "You don't have the required item.",
+    "notify_error":           "Error!",
+    "notify_success":         "\"%s\" applied (until %s).",
+
+    "notify_start":           "Waxing started — follow the markers (X = cancel).",
+    "notify_cancel_moved":    "Vehicle moved — process cancelled.",
+    "notify_cancel_distance": "Too far from vehicle — process cancelled.",
+    "notify_cancel_entered":  "Process cancelled.",
+    "notify_cancel_vehicle":  "Vehicle no longer exists — cancelled.",
+    "notify_cancel_manual":   "Process cancelled.",
+
+    "progress_step":          "Step %d/%d — %s",
+    "press_to_wax":           "[E] Wax %s",
+    "point_label_bonnet":     "Hood",
+    "point_label_boot":       "Trunk",
+    "point_label_left":       "Driver side",
+    "point_label_right":      "Passenger side",
+
+    "menu_main_title":        "Vehicle care",
+    "menu_wax_title":         "Car wax",
+    "menu_seal_title":        "Paint sealant",
+    "menu_status_title":      "Protection status — %s",
+    "menu_wax_label":         "Apply car wax",
+    "menu_wax_desc":          "Thoroughly clean and seal the vehicle",
+    "menu_seal_label":        "Paint sealant",
+    "menu_seal_desc":         "Permanently reduce dirt buildup (14 days)",
+
+    "status_wax_active":      "Car wax: Active",
+    "status_wax_active_desc": "Expires on %s",
+    "status_wax_inactive":    "Car wax: Inactive",
+    "status_seal_active":     "Sealant: Tier %d — %s",
+    "status_seal_active_desc":"Expires on %s | Max dirt: %.1f / 15",
+    "status_seal_inactive":   "Sealant: Inactive",
+
+    "service_desc_sealant":   "14 days | Max dirt: %.1f/15",
+    "service_desc_wax":       "%d day(s)",
+
+    "target_apply_label":     "Vehicle care",
+    "target_status_label":    "Check protection status"
+}

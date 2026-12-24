@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>te_tablet</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="te-ui/te-ui.css">
+<link rel="stylesheet" href="css/tablet.css">
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/bank.css">
+<link rel="stylesheet" href="css/apps2.css">
+<link rel="stylesheet" href="css/chatapps.css">
+<link rel="stylesheet" href="css/sheets.css">
+</head>
+<body class="te">
+<div class="scene">
+  <div class="stage" id="stage">
+    <div class="device">
+      <span class="device__btn device__btn--vol1"></span><span class="device__btn device__btn--vol2"></span>
+      <span class="device__btn device__btn--power" id="power" data-t-title="ui_lock_power"></span>
+      <div class="device__cam"></div>
+      <div class="screen is-locked theme-dark" id="screen">
+        <div class="wall" data-te-mesh data-mesh-density="0.32"></div>
+        <div class="status">
+          <div class="status__l"><span class="te-num" data-clock>00:00</span><span data-date-short></span></div>
+          <div class="status__r"><span class="status__net"><span data-i="signal"></span><b>TE</b></span><span class="batt"><span class="te-num">82 %</span><span class="batt__body"><span class="batt__fill"></span></span></span></div>
+        </div>
+        <main class="tb-view" id="view"></main>
+        <div class="lock" id="lock">
+          <div class="wall" data-te-mesh data-mesh-density="0.32"></div>
+          <div class="lock__date" data-date-long></div>
+          <div class="lock__time te-num" data-clock>00:00</div>
+          <div class="lock__hint" data-t="ui_lock_hint"></div>
+        </div>
+        <div class="homebar" id="homebar"></div>
+        <div class="dim" id="dim"></div>
+        <div class="te-toasts" id="toasts"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="te-ui/te-ui.js"></script>
+<script src="te-ui/te-mesh.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/season.js"></script>
+<script src="js/home.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/store.js"></script>
+<script src="js/games.js"></script>
+<script src="js/web.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/contacts.js"></script>
+<script src="js/workshop.js"></script>
+<script src="js/embed.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

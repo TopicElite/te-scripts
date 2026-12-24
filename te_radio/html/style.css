@@ -1,0 +1,1119 @@
+/* Colours, fonts, corners, glow and motion come from te-ui/te-tokens.css (TE UI 5); only the device itself
+   (case photo, display position, the vh scale) stays specific to this window. Channel colours are game data
+   from the config, set inline by script.js. */
+
+/* The whole device scales with the screen height so the display stays inside the case photo; the operator or
+   player scale of TE UI multiplies it. :root beats the rem steps of te-tokens.css. */
+:root {
+  font-size: calc(clamp(8px, 0.926vh, 32px) * var(--te-ui-scale));
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: var(--te-font);
+  color: var(--te-fg);
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible,
+.field:focus-visible {
+  outline: .15rem solid var(--te-focus);
+  outline-offset: .1rem;
+}
+
+/* ================= movable panels ================= */
+
+.panel-move {
+  position: absolute;
+  pointer-events: none;
+}
+
+.panel-move[hidden] {
+  display: none;
+}
+
+.panel-move.off {
+  display: none;
+}
+
+body.layout .panel-move.off {
+  display: block;
+  opacity: .35;
+}
+
+/* handle only in the layout mode */
+.ph {
+  display: none;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .5rem;
+  padding: .5rem .7rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-accent-wash);
+  border: .1rem solid var(--te-accent-edge);
+  cursor: move;
+  pointer-events: auto;
+}
+
+body.layout .ph {
+  display: flex;
+}
+
+.ph-title {
+  flex: 1;
+  font-size: .95rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--te-accent-text);
+}
+
+.ph-eye {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--te-r-chip);
+  background: var(--te-raised);
+  border: .1rem solid var(--te-line-hard);
+  cursor: pointer;
+  position: relative;
+}
+
+.ph-eye::after {
+  content: '';
+  position: absolute;
+  inset: .45rem;
+  border-radius: 50%;
+  background: var(--te-accent);
+}
+
+.panel-move.off .ph-eye::after {
+  background: var(--te-fg-4);
+}
+
+/* ================= overlay: channels ================= */
+
+#panelChannels {
+  left: 2.4rem;
+  top: 26vh;
+  width: 20rem;
+}
+
+.ov-channels {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  height: 2.1rem;
+  padding: 0 .6rem;
+  border-radius: var(--te-r-ctrl);
+  border: .1rem solid transparent;
+  background: var(--te-panel);
+}
+
+.ov-row .slot {
+  width: 1.4rem;
+  font-size: .9rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .16em;
+  color: var(--te-fg-3);
+  flex: none;
+}
+
+.ov-row .freq {
+  font-family: var(--te-mono);
+  font-size: 1.2rem;
+  font-weight: var(--te-w-ui);
+  letter-spacing: .08em;
+  color: var(--te-fg-2);
+}
+
+.ov-row.empty {
+  opacity: .55;
+}
+
+.ov-row.empty .freq {
+  color: var(--te-fg-3);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.ov-row.active {
+  background: var(--te-raised);
+  border-color: var(--te-accent-edge);
+}
+
+.ov-row.active .slot {
+  color: var(--te-accent-text);
+}
+
+.ov-row.active .freq {
+  color: var(--te-fg);
+  text-decoration: underline;
+  text-underline-offset: .3rem;
+  text-decoration-thickness: .2rem;
+}
+
+/* ----- shown while sending ----- */
+
+.tx-flag {
+  display: none;
+  align-items: center;
+  gap: .4rem;
+  margin-left: auto;
+  font-size: .8rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .18em;
+  color: var(--te-fg);
+}
+
+.tx .tx-flag {
+  display: flex;
+}
+
+.tx-flag i {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: txPulse .9s ease-in-out infinite;
+}
+
+:root[data-glow="on"] .tx-flag i {
+  box-shadow: 0 0 .5rem currentColor;
+}
+
+.ov-row.tx {
+  border-color: currentColor;
+  background: var(--te-raised);
+}
+
+.ov-shortwave.tx {
+  border-color: var(--te-bad);
+}
+
+@keyframes txPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: .35;
+    transform: scale(.7);
+  }
+}
+
+/* The sending marker is information, not decoration: with reduced motion it blinks softly instead of
+   pulsing in size, with motion off it stays lit. */
+@keyframes txBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+:root[data-motion="reduced"] .tx-flag i,
+:root[data-motion="reduced"] .chan .flag.tx-flag-inline {
+  animation: txBlink 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-flag i,
+  .chan .flag.tx-flag-inline {
+    animation: txBlink 1.6s ease-in-out infinite;
+  }
+}
+
+/* Must come after the display rule: a class rule with display beats the hidden
+   attribute otherwise and the element would stay visible. */
+.ov-shortwave[hidden] {
+  display: none;
+}
+
+.ov-shortwave {
+  margin-top: .3rem;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  height: 2.1rem;
+  padding: 0 .6rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-bad-edge);
+}
+
+.ov-shortwave .slot {
+  width: 1.4rem;
+  font-size: .9rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .16em;
+  color: var(--te-bad);
+  flex: none;
+}
+
+.ov-shortwave .label {
+  font-size: 1.1rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-2);
+}
+
+/* ================= overlay: radio traffic ================= */
+
+#panelSpeakers {
+  right: 3.4rem;
+  top: 50vh;
+  transform: translateY(-50%);
+  width: 24rem;
+}
+
+body.layout #panelSpeakers {
+  transform: none;
+}
+
+.ov-speakers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .35rem;
+}
+
+.talker {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .45rem .8rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-line);
+  animation: talkerIn var(--te-enter) var(--te-ease-out);
+  transition: opacity var(--te-base) var(--te-ease-out), color var(--te-base) var(--te-ease-out);
+}
+
+.talker.done {
+  opacity: .45;
+}
+
+.talker .t-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  display: grid;
+}
+
+.talker .t-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.talker .t-name {
+  font-size: 1.25rem;
+  font-weight: var(--te-w-primary);
+  letter-spacing: -.015em;
+  color: currentColor;
+  white-space: nowrap;
+}
+
+:root[data-glow="on"] .talker:not(.done) .t-name {
+  text-shadow: 0 0 1rem currentColor;
+}
+
+.talker .t-chan {
+  padding: .2rem .6rem;
+  border-radius: var(--te-r-chip);
+  background: currentColor;
+  font-family: var(--te-mono);
+  font-size: .95rem;
+  font-weight: var(--te-w-ui);
+  letter-spacing: .06em;
+  flex: none;
+}
+
+/* Text on the faction colour: the channel colours of the config are light, so dark text reads on all of them. */
+.talker .t-chan span {
+  color: var(--te-bg);
+}
+
+@keyframes talkerIn {
+  from {
+    opacity: 0;
+    transform: scaleX(.6);
+    transform-origin: right center;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root[data-motion="reduced"] .talker {
+  animation-name: talkerFade;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talker {
+    animation-name: talkerFade;
+  }
+}
+
+@keyframes talkerFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ================= radio ================= */
+
+#panelDevice {
+  right: 3rem;
+  bottom: 3rem;
+  width: 32rem;
+}
+
+.case {
+  position: relative;
+  width: 100%;
+  /* Size of the case image. Keeps the height when the image does not load,
+     else the display placed in percent collapses. */
+  aspect-ratio: 410 / 1069;
+  pointer-events: auto;
+  filter: drop-shadow(0 2rem 4rem rgba(5, 6, 5, .85));
+}
+
+.case-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* display area in the case, measured on radio_case.png */
+.screen {
+  position: absolute;
+  left: 18%;
+  top: 38.4%;
+  width: 64%;
+  height: 43.5%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--te-r-chip);
+  background: var(--te-bg);
+  box-shadow: inset 0 0 2rem rgba(5, 6, 5, .65);
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem .7rem;
+  border-bottom: .1rem solid var(--te-line);
+  font-size: .85rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--te-fg-3);
+  flex: none;
+}
+
+.sh-left {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.bar-dot {
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--te-ok);
+  flex: none;
+}
+
+.bar-dot.off {
+  background: var(--te-bad);
+}
+
+.sh-right {
+  font-family: var(--te-mono);
+  color: var(--te-fg-2);
+}
+
+.screen-body {
+  flex: 1;
+  overflow: hidden auto;
+  padding: .7rem;
+}
+
+.screen-body::-webkit-scrollbar {
+  width: .3rem;
+}
+
+.screen-body::-webkit-scrollbar-thumb {
+  background: var(--te-accent-edge);
+  border-radius: var(--te-r-chip);
+}
+
+.page[hidden] {
+  display: none;
+}
+
+.micro {
+  font-size: .8rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--te-fg-3);
+  margin-bottom: .5rem;
+}
+
+.micro.spaced {
+  margin-top: .9rem;
+}
+
+/* ---- channel list ---- */
+
+.chan-list {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.chan {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .6rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-line);
+  cursor: pointer;
+  transition: background-color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out);
+}
+
+.chan:hover {
+  background: var(--te-raised);
+  border-color: var(--te-line-hard);
+}
+
+.chan.active {
+  background: var(--te-raised);
+  border-color: var(--te-accent-edge);
+}
+
+.chan .dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+  opacity: 0;
+}
+
+.chan.assigned .dot {
+  opacity: .9;
+}
+
+.chan .num {
+  font-size: .8rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .14em;
+  color: var(--te-fg-3);
+  flex: none;
+}
+
+.chan.active .num {
+  color: var(--te-accent-text);
+}
+
+.chan .val {
+  font-family: var(--te-mono);
+  font-size: 1.05rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-2);
+}
+
+.chan:not(.assigned) .val {
+  color: var(--te-fg-3);
+  font-style: italic;
+}
+
+.chan .flag {
+  margin-left: auto;
+  font-size: .8rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--te-accent-text);
+}
+
+.chan .mute-flag {
+  color: var(--te-fg-3);
+}
+
+/* ---- volume ---- */
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.vol-mute {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-raised);
+  border: .1rem solid var(--te-line);
+  color: var(--te-fg-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+  flex: none;
+}
+
+.vol-mute svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.vol-mute .cross {
+  display: none;
+}
+
+.vol-mute:hover {
+  border-color: var(--te-line-hard);
+  color: var(--te-fg);
+}
+
+.vol-mute.muted {
+  color: var(--te-bad);
+  border-color: var(--te-bad-edge);
+  background: var(--te-bad-wash);
+}
+
+.vol-mute.muted .wave {
+  display: none;
+}
+
+.vol-mute.muted .cross {
+  display: block;
+}
+
+.vol-track {
+  position: relative;
+  flex: 1;
+  height: 1.4rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.vol-track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: .5rem;
+  border-radius: var(--te-r-chip);
+  background: var(--te-raised);
+}
+
+.vol-fill {
+  position: relative;
+  z-index: 1;
+  height: .5rem;
+  border-radius: var(--te-r-chip);
+  background: var(--te-accent);
+  box-shadow: var(--te-glow);
+  transition: width var(--te-fast) linear;
+}
+
+.vol-track.muted .vol-fill {
+  background: var(--te-fg-4);
+  box-shadow: none;
+}
+
+.vol-val {
+  width: 3.6rem;
+  text-align: right;
+  font-family: var(--te-mono);
+  font-size: .95rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-2);
+  flex: none;
+}
+
+/* ---- join ---- */
+
+.freq-display {
+  padding: .7rem .8rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-sunk);
+  border: .1rem solid var(--te-line);
+  box-shadow: var(--te-shadow-sunk);
+  margin-bottom: .8rem;
+}
+
+.freq-slot {
+  display: block;
+  font-size: .8rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--te-fg-3);
+}
+
+.freq-value {
+  display: block;
+  margin-top: .2rem;
+  font-family: var(--te-mono);
+  font-size: 2.2rem;
+  font-weight: var(--te-w-figure);
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  color: var(--te-accent-text);
+  text-shadow: var(--te-glow-text);
+}
+
+.freq-value.empty {
+  color: var(--te-fg-4);
+  text-shadow: none;
+}
+
+.slot-pick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .4rem;
+  margin-bottom: .8rem;
+}
+
+.slot-pick button {
+  height: 2.2rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-raised);
+  border: .1rem solid var(--te-line);
+  color: var(--te-fg-2);
+  font-family: var(--te-mono);
+  font-size: 1rem;
+  font-weight: var(--te-w-ui);
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+}
+
+.slot-pick button:hover {
+  border-color: var(--te-line-hard);
+}
+
+.slot-pick button.active {
+  background: var(--te-accent-wash);
+  border-color: var(--te-accent-edge);
+  color: var(--te-accent-text);
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .4rem;
+  margin-bottom: .8rem;
+}
+
+.keypad button {
+  height: 2.4rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-raised);
+  border: .1rem solid var(--te-line);
+  box-shadow: var(--te-bevel-btn);
+  color: var(--te-fg);
+  font-family: var(--te-mono);
+  font-size: 1.15rem;
+  font-weight: var(--te-w-ui);
+  cursor: pointer;
+  transition: color var(--te-fast) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-fast) var(--te-ease-out);
+  display: grid;
+  place-items: center;
+}
+
+.keypad button:hover {
+  border-color: var(--te-line-hard);
+}
+
+.keypad button:active {
+  background: var(--te-accent-wash);
+  border-color: var(--te-accent-edge);
+  color: var(--te-accent-text);
+}
+
+.keypad button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* ---- saved ---- */
+
+.preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.preset {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .6rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-line);
+}
+
+.preset:hover {
+  background: var(--te-raised);
+  border-color: var(--te-line-hard);
+}
+
+.preset .p-label {
+  font-size: 1.05rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset .p-freq {
+  margin-left: auto;
+  font-family: var(--te-mono);
+  font-size: .95rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-3);
+  flex: none;
+}
+
+.preset .p-act {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: var(--te-r-chip);
+  background: var(--te-raised);
+  border: .1rem solid var(--te-line);
+  color: var(--te-fg-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+  flex: none;
+}
+
+.preset .p-act svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.preset .p-join:hover {
+  color: var(--te-accent-text);
+  border-color: var(--te-accent-edge);
+  background: var(--te-accent-wash);
+}
+
+.preset .p-del:hover {
+  color: var(--te-bad);
+  border-color: var(--te-bad-edge);
+  background: var(--te-bad-wash);
+}
+
+.empty-note {
+  padding: 1.6rem 0;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-3);
+}
+
+/* ---- options ---- */
+
+.anim-list {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-bottom: .4rem;
+}
+
+.anim-btn {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .7rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-line);
+  color: var(--te-fg-2);
+  font-size: 1rem;
+  font-weight: var(--te-w-ui);
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+  text-align: left;
+}
+
+.anim-btn:hover {
+  background: var(--te-raised);
+  border-color: var(--te-line-hard);
+  color: var(--te-fg);
+}
+
+.anim-btn.active {
+  background: var(--te-raised);
+  border-color: var(--te-accent-edge);
+  color: var(--te-accent-text);
+}
+
+.anim-btn::before {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .25;
+  flex: none;
+}
+
+.anim-btn.active::before {
+  opacity: 1;
+}
+
+.name-current {
+  padding: .6rem .8rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-sunk);
+  border: .1rem solid var(--te-line);
+  font-family: var(--te-mono);
+  font-size: 1.1rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-accent-text);
+  margin-bottom: .6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- parts ---- */
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 2.4rem;
+  padding: 0 .7rem;
+  border-radius: var(--te-r-ctrl);
+  background: var(--te-sunk);
+  border: .1rem solid var(--te-line-hard);
+  box-shadow: var(--te-shadow-sunk);
+  color: var(--te-fg);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: var(--te-w-ui);
+  margin-bottom: .5rem;
+  transition: border-color var(--te-base) var(--te-ease-out);
+}
+
+/* The field has its own focus marker (accent border); the neutral ring is for keyboard focus only. */
+.field:focus {
+  outline: none;
+  border-color: var(--te-accent-edge);
+}
+
+.field::placeholder {
+  color: var(--te-fg-4);
+}
+
+.row {
+  display: flex;
+  gap: .4rem;
+  align-items: flex-start;
+}
+
+.btn {
+  height: 2.4rem;
+  padding: 0 .8rem;
+  border-radius: var(--te-r-btn);
+  font-size: .95rem;
+  font-weight: var(--te-w-ui);
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+  border: .1rem solid transparent;
+  box-shadow: var(--te-bevel-btn);
+  white-space: nowrap;
+}
+
+.btn-main {
+  flex: 1;
+  background: var(--te-accent);
+  color: var(--te-accent-ink);
+  font-weight: var(--te-w-primary);
+  box-shadow: var(--te-bevel-btn), var(--te-glow);
+}
+
+.btn-main:hover {
+  background: var(--te-accent-hi);
+}
+
+.btn-main:active {
+  background: var(--te-accent-lo);
+}
+
+.btn-tight {
+  flex: none;
+}
+
+.btn-sec {
+  flex: 1;
+  background: var(--te-raised);
+  border-color: var(--te-line);
+  color: var(--te-fg-2);
+}
+
+.btn-sec:hover {
+  border-color: var(--te-line-hard);
+  color: var(--te-fg);
+}
+
+.btn-danger {
+  flex: 1;
+  background: var(--te-raised);
+  border-color: var(--te-line);
+  color: var(--te-bad-text);
+}
+
+.btn-danger:hover {
+  border-color: var(--te-bad-edge);
+  background: var(--te-bad-wash);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ---- menu bar ---- */
+
+.screen-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: .1rem solid var(--te-line);
+  background: var(--te-panel);
+  flex: none;
+}
+
+.nav-btn {
+  padding: .5rem .1rem;
+  background: none;
+  border: none;
+  border-top: .16rem solid transparent;
+  color: var(--te-fg-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  cursor: pointer;
+  transition: color var(--te-base) var(--te-ease-out), border-color var(--te-base) var(--te-ease-out),
+    background-color var(--te-base) var(--te-ease-out);
+}
+
+.nav-btn .nav-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  display: grid;
+}
+
+.nav-btn .nav-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-btn .nav-label {
+  font-size: .7rem;
+  font-weight: var(--te-w-caps);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.nav-btn:hover {
+  color: var(--te-fg-2);
+  background: var(--te-raised);
+}
+
+.nav-btn.active {
+  color: var(--te-accent-text);
+  border-top-color: var(--te-accent);
+  background: var(--te-accent-wash);
+}
+
+/* ================= layout bar ================= */
+
+/* In the layout mode the device is a placeholder only: nothing in it can be clicked,
+   so the button "arrange windows" does not trigger itself again. */
+body.layout .screen {
+  pointer-events: none;
+}
+
+body.layout .case {
+  opacity: .9;
+}
+
+.layout-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 3rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--te-r-panel);
+  background: var(--te-panel);
+  border: .1rem solid var(--te-line-hard);
+  box-shadow: var(--te-shadow-panel), var(--te-bevel);
+  pointer-events: auto;
+}
+
+.layout-bar[hidden] {
+  display: none;
+}
+
+.lb-text {
+  font-size: 1.05rem;
+  font-weight: var(--te-w-ui);
+  color: var(--te-fg-2);
+}
+
+/* sending flag in the channel list of the device */
+.chan .flag.tx-flag-inline {
+  color: var(--te-fg);
+  letter-spacing: .14em;
+  animation: txPulse .9s ease-in-out infinite;
+}

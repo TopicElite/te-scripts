@@ -1,0 +1,185 @@
+name: Release
+
+# Publishing a GitHub release with a tag <resource>-vX.Y.Z (for example te_garage-v1.2.0, or te_garage-v1.2.0-rc.1)
+# releases that one resource: it checks that the manifest carries the version of the tag and that its te_bridge_min
+# is already released in TopicElite/te-admin-panel, attaches <resource>-<version>.zip with its checksum and build
+# provenance, and attaches versions.json — the newest stable version of every resource of this repository, read by
+# te_bridge from releases/latest/download/versions.json. A stable release is marked as the latest release, so that
+# file always holds the whole state.
+#
+# Versions are raised before the tag, in the `version` line of the manifest of the resource; the release never
+# changes a file. Runs only in the public repository: a copy in any other repository never publishes.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# One release at a time: each run rebuilds versions.json from all releases, two at once could each miss the other.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PANEL_REPO: TopicElite/te-admin-panel
+
+jobs:
+  release:
+    name: Release
+    if: github.repository == 'TopicElite/te-scripts'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: write        # upload release assets, mark as latest
+      id-token: write        # build provenance
+      attestations: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # all tags: versions.json reads te_bridge_min of every released version
+
+      # te_garage-v1.2.0 -> resource te_garage, version 1.2.0; a suffix (-rc.1) makes a pre-release.
+      - id: tag
+        name: Tag
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^te_[a-z0-9_]+-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::Tag '$TAG' is not <resource>-vX.Y.Z or <resource>-vX.Y.Z-suffix"
+            exit 1
+          fi
+          resource="${TAG%-v*}"
+          version="${TAG##*-v}"
+          case "$version" in *-SNAPSHOT|*-snapshot)
+            echo "::error::Tag '$TAG' is a development version, release X.Y.Z or X.Y.Z-rc.N"
+            exit 1 ;;
+          esac
+          if [ ! -f "$resource/fxmanifest.lua" ]; then
+            echo "::error::No resource '$resource' in this repository"
+            exit 1
+          fi
+          prerelease=false
+          case "$version" in *-*) prerelease=true ;; esac
+          if [ "${{ github.event.release.prerelease }}" = true ]; then prerelease=true; fi
+          {
+            echo "resource=$resource"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+      # The manifest must already carry the version of the tag (the ZIP is the repository as it is): the version
+      # line is raised and committed before the tag, never by the release.
+      - name: Manifest version
+        env:
+          RESOURCE: ${{ steps.tag.outputs.resource }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          manifest=$(sed -n -E "s/^version[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p" "$RESOURCE/fxmanifest.lua" | head -n 1)
+          if [ "$manifest" != "$VERSION" ]; then
+            echo "::error file=$RESOURCE/fxmanifest.lua::$RESOURCE/fxmanifest.lua has version '$manifest', the tag says '$VERSION' — raise its version line to $VERSION and commit before tagging"
+            exit 1
+          fi
+
+      # A resource gets a new version only when it changed since its last release <resource>-vX.Y.Z: released
+      # unchanged it is only a warning, changed with the version of its last release (or still -SNAPSHOT) stops here.
+      # The summary lists every resource, the hint which others changed and wait for a release of their own.
+      - name: Changed since the last release
+        env:
+          RESOURCE: ${{ steps.tag.outputs.resource }}
+        run: |
+          {
+            echo '### Resources since their last release'
+            echo
+            echo '```'
+            scripts/ci/resource-versions.sh scripts --exclude "$TAG" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          scripts/ci/resource-versions.sh scripts --exclude "$TAG" --check "$RESOURCE"
+
+      # A resource that uses te_bridge must name its oldest te_bridge (te_bridge_min 'X.Y.Z',
+      # scripts/ci/check-bridge-min.sh — the CI runs the same check on every push), and that version must already be
+      # released in te-admin-panel, or the resource would need a te_bridge nobody can install yet.
+      - name: te_bridge_min
+        env:
+          RESOURCE: ${{ steps.tag.outputs.resource }}
+        run: |
+          scripts/ci/check-bridge-min.sh "$RESOURCE"
+          min=$(sed -n -E "s/^te_bridge_min[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p" "$RESOURCE/fxmanifest.lua" | head -n 1)
+          if [ -z "$min" ]; then
+            echo "::notice::$RESOURCE does not use te_bridge"
+            exit 0
+          fi
+          latest=$(gh release view --repo "$PANEL_REPO" --json tagName --jq .tagName)
+          latest="${latest#v}"
+          if [ "$(printf '%s\n%s\n' "$min" "$latest" | sort -V | tail -n 1)" != "$latest" ]; then
+            echo "::error::$RESOURCE needs te_bridge >= $min, the latest release of $PANEL_REPO is $latest — release te-admin-panel first"
+            exit 1
+          fi
+          echo "te_bridge_min $min <= $latest"
+
+      # The ZIP ships the committed build of a web UI; it must equal its sources (scripts/ci/check-nui-builds.sh, the
+      # CI runs it on every push).
+      - name: Built UI
+        env:
+          RESOURCE: ${{ steps.tag.outputs.resource }}
+        run: |
+          folders=$(git ls-files -- ":(glob)$RESOURCE/**/package.json" | grep -v /node_modules/ | xargs -r -n1 dirname)
+          if [ -z "$folders" ]; then
+            echo "::notice::$RESOURCE has no web UI with a build step"
+            exit 0
+          fi
+          # shellcheck disable=SC2086
+          scripts/ci/check-nui-builds.sh $folders
+
+      # Only tracked files (git archive), the folder itself at the top, ready to unpack into resources/.
+      # te_mechanic: without the item images (item_images/), should they ever be committed here.
+      - name: Archive
+        env:
+          RESOURCE: ${{ steps.tag.outputs.resource }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          mkdir dist
+          work="$(mktemp -d)"
+          exclude=()
+          if [ "$RESOURCE" = te_mechanic ]; then
+            exclude=(':(exclude)te_mechanic/item_images')
+          fi
+          git archive --format=tar HEAD -- "$RESOURCE" "${exclude[@]}" | tar -x -C "$work"
+          (cd "$work" && zip -qrX "$GITHUB_WORKSPACE/dist/$RESOURCE-$VERSION.zip" "$RESOURCE")
+          (cd dist && sha256sum "$RESOURCE-$VERSION.zip" > "$RESOURCE-$VERSION.zip.sha256")
+
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/${{ steps.tag.outputs.resource }}-${{ steps.tag.outputs.version }}.zip
+
+      # versions.json from every published stable release <resource>-vX.Y.Z (no drafts, no pre-releases), the
+      # highest version per resource; bridgeMin is te_bridge_min of the manifest at that tag. This release counts
+      # only when it is stable.
+      - name: versions.json
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 1000 \
+               --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags"
+          grep -E '^te_[a-z0-9_]+-v[0-9]+\.[0-9]+\.[0-9]+$' "$RUNNER_TEMP/tags" \
+            | sed -E 's/^(.*)-v([0-9.]+)$/\1 \2/' | sort -k1,1 -k2,2V \
+            | awk '{ last[$1] = $2 } END { for (r in last) print r, last[r] }' | sort > "$RUNNER_TEMP/newest" || true
+          json='{}'
+          while read -r resource version; do
+            tag="$resource-v$version"
+            min=$(git show "refs/tags/$tag:$resource/fxmanifest.lua" 2>/dev/null \
+                  | sed -n -E "s/^te_bridge_min[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p" | head -n 1)
+            json=$(jq -c --arg r "$resource" --arg v "$version" --arg t "$tag" --arg m "$min" \
+              '.[$r] = ({version: $v, tag: $t} + (if $m == "" then {} else {bridgeMin: $m} end))' <<<"$json")
+          done < "$RUNNER_TEMP/newest"
+          jq -n --arg repo "$GITHUB_REPOSITORY" --argjson resources "$json" \
+            '{schema: 1, repo: $repo, resources: $resources}' > dist/versions.json
+          cat dist/versions.json
+
+      - name: Attach to release
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      # releases/latest/download/versions.json must always be the newest file, whichever resource was released last.
+      - name: Mark as latest
+        if: steps.tag.outputs.prerelease == 'false'
+        run: gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"

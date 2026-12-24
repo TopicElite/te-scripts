@@ -1,0 +1,467 @@
+/* ============================================================================
+   te_hud, skill games.
+   Panel, masthead, buttons and key chips come from te-ui.css. Only what the
+   games need on top lives here. Motion goes exclusively through transform
+   and opacity; green is reserved for the scale on the panel, so hits and
+   target fields are neutral.
+   A new game brings its own CSS (games/<name>.css, imported in the game) and
+   uses classes with their own prefix, e.g. bg-tracker-*.
+   ============================================================================ */
+
+.gm-root {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--te-z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--te-scrim);
+    font-family: var(--te-font);
+    font-size: var(--te-t-body);
+    line-height: var(--te-lh-body);
+    color: var(--te-fg);
+    user-select: none;
+
+    /* Neutral fills for target fields, pins and hits. The system only carries
+       these steps as lines (hairline); fills are needed here. It is the same
+       colour, chalk-100, in four opacities. */
+    --bg-wash-1: rgba(240, 241, 239, .06);
+    --bg-wash-2: rgba(240, 241, 239, .10);
+    --bg-wash-3: rgba(240, 241, 239, .18);
+    --bg-wash-4: rgba(240, 241, 239, .28);
+}
+
+.gm-root svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------------- Frame */
+
+.gm-root .bg-panel {
+    width: 30rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity var(--te-enter) var(--te-ease-out), transform var(--te-enter) var(--te-ease-out);
+}
+.gm-root .bg-panel--wide { width: 34rem; }
+.gm-root .bg-panel.is-in { opacity: 1; transform: none; }
+
+.gm-root .bg-panel .te-masthead__sub { white-space: nowrap; }
+
+.gm-root .bg-lives { display: flex; align-items: center; gap: 4px; }
+.gm-root .bg-lives i {
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--te-fg-2);
+    transition: opacity var(--te-base) ease;
+}
+.gm-root .bg-lives i.is-used { opacity: .22; }
+
+.gm-root .bg-time { min-width: 2.6rem; text-align: right; font-size: var(--te-t-ui); color: var(--te-fg); }
+.gm-root .bg-time.is-short { color: var(--te-warn); }
+
+.gm-root .bg-clock { flex-shrink: 0; height: 3px; overflow: hidden; background: var(--te-gauge-track); }
+.gm-root .bg-clock i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--te-fg-3);
+    transform-origin: left center;
+}
+
+.gm-root .bg-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--te-s4);
+    min-height: 13rem;
+    padding: var(--te-s6) var(--te-pad-panel);
+    overflow: hidden;
+}
+.gm-root .bg-stage > * { flex-shrink: 0; }
+
+.gm-root .bg-keys {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--te-s2) var(--te-s4);
+    min-height: 2.75rem;
+    padding: 10px var(--te-pad-panel);
+    border-top: 1px solid var(--te-line-soft);
+    background: var(--te-rail);
+    font-size: var(--te-t-meta);
+    color: var(--te-fg-3);
+}
+.gm-root .bg-keys span { display: inline-flex; align-items: center; gap: 6px; }
+.gm-root .bg-keys__quit { margin-left: auto; }
+.gm-root .bg-keys.is-off { visibility: hidden; }
+
+.gm-root .bg-note { font-size: var(--te-t-meta); line-height: 1.45; color: var(--te-fg-3); text-align: center; }
+
+/* Result above the playing field. The mesh surface sets its children to
+   position:relative; the doubled class keeps the result absolute against that,
+   the way the system does it for its corner nodes. */
+.gm-root .bg-stage > .bg-verdict.bg-verdict {
+    position: absolute;
+    z-index: 5;
+}
+.gm-root .bg-verdict {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--te-s2);
+    background: var(--te-panel);
+    opacity: 0;
+    transition: opacity var(--te-base) ease;
+}
+.gm-root .bg-verdict.is-in { opacity: 1; }
+.gm-root .bg-verdict .te-mark { margin-bottom: var(--te-s1); }
+.gm-root .bg-verdict .te-mark svg { width: 18px; height: 18px; }
+.gm-root .bg-verdict.is-bad .te-mark {
+    color: var(--te-bad);
+    background: var(--te-bad-wash);
+    border-color: var(--te-bad-edge);
+}
+
+/* Bar with a fill level. The fill is always full width and gets squeezed. */
+.gm-root .bg-bar {
+    position: relative;
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--te-gauge-track);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
+}
+.gm-root .bg-bar i {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--te-gauge-ok);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+.gm-root .bg-bar i.is-warn { background: var(--te-gauge-warn); }
+.gm-root .bg-bar i.is-crit { background: var(--te-gauge-crit); }
+.gm-root .bg-bar b {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--te-fg);
+}
+
+.gm-root .bg-meter { display: flex; align-items: center; gap: var(--te-s3); width: 100%; }
+.gm-root .bg-meter .te-label { flex-shrink: 0; width: 4.5rem; }
+.gm-root .bg-meter .te-num { flex-shrink: 0; width: 3rem; text-align: right; font-size: var(--te-t-meta); color: var(--te-fg-2); }
+
+.gm-root .bg-shake { animation: bgShake 260ms var(--te-ease-out); }
+.gm-root .bg-shake-b { animation: bgShakeB 260ms var(--te-ease-out); }
+@keyframes bgShake {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-5px); }
+    65% { transform: translateX(4px); }
+}
+@keyframes bgShakeB {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-5px); }
+    65% { transform: translateX(4px); }
+}
+
+/* --------------------------------------------------------- Pin lock (pins) */
+
+.gm-root .bg-lock {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--te-s3);
+    width: 100%;
+    padding: var(--te-s4) var(--te-s4) var(--te-s3);
+    border-radius: var(--te-r-ctrl);
+    background: var(--te-pop);
+    border: 1px solid var(--te-line);
+    box-shadow: var(--te-bevel);
+}
+
+.gm-root .bg-pin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 2.6rem;
+    cursor: pointer;
+}
+.gm-root .bg-pin__slot {
+    position: relative;
+    width: 100%;
+    height: 9.5rem;
+    overflow: hidden;
+    border-radius: var(--te-r-chip);
+    background: var(--te-sunk);
+    border: 1px solid var(--te-line);
+    box-shadow: var(--te-shadow-sunk);
+}
+/* The window the pin has to sit in. */
+.gm-root .bg-pin__gate {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--bg-wash-2);
+    border-top: 1px solid var(--te-line-hard);
+    border-bottom: 1px solid var(--te-line-hard);
+}
+/* The pin is as tall as its channel and is pushed in from below: its top edge
+   is the position. */
+.gm-root .bg-pin__bolt {
+    position: absolute;
+    top: 0;
+    right: 5px;
+    bottom: 0;
+    left: 5px;
+    border-top: 3px solid var(--te-fg-2);
+    background: linear-gradient(180deg, var(--bg-wash-3), var(--bg-wash-1));
+    transform: translateY(100%);
+}
+.gm-root .bg-pin__foot {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 8px solid var(--te-fg);
+    opacity: 0;
+}
+.gm-root .bg-pin.is-picked .bg-pin__slot { border-color: var(--te-line-hard); }
+.gm-root .bg-pin.is-picked .bg-pin__foot { opacity: 1; }
+.gm-root .bg-pin.is-inside .bg-pin__gate { background: var(--bg-wash-3); }
+.gm-root .bg-pin.is-inside .bg-pin__bolt { border-top-color: var(--te-fg); }
+.gm-root .bg-pin.is-set { cursor: default; }
+.gm-root .bg-pin.is-set .bg-pin__slot { border-color: var(--te-line-hard); }
+.gm-root .bg-pin.is-set .bg-pin__gate { background: var(--bg-wash-4); }
+.gm-root .bg-pin.is-set .bg-pin__bolt {
+    border-top-color: var(--te-fg);
+    background: linear-gradient(180deg, var(--bg-wash-4), var(--bg-wash-2));
+}
+.gm-root .bg-pin.is-jammed .bg-pin__slot { border-color: var(--te-bad-edge); }
+.gm-root .bg-pin.is-jammed .bg-pin__bolt { border-top-color: var(--te-bad); }
+
+/* ------------------------------------------------------ Signal matching (signal) */
+
+.gm-root .bg-scope {
+    width: 100%;
+    height: 9.5rem;
+    border-radius: var(--te-r-ctrl);
+    overflow: hidden;
+    background: var(--te-sunk);
+    border: 1px solid var(--te-line);
+    box-shadow: var(--te-shadow-sunk);
+}
+.gm-root .bg-scope canvas { display: block; width: 100%; height: 100%; }
+.gm-root .bg-scope.is-locked { border-color: var(--te-line-hard); }
+
+.gm-root .bg-knobs { display: flex; flex-direction: column; gap: var(--te-s2); width: 100%; }
+.gm-root .bg-knob {
+    display: flex;
+    align-items: center;
+    gap: var(--te-s3);
+    padding: 6px 10px;
+    border-radius: var(--te-r-ctrl);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+.gm-root .bg-knob .te-label { flex-shrink: 0; width: 4.5rem; }
+.gm-root .bg-knob.is-active { background: var(--te-raised); border-color: var(--te-line-hard); box-shadow: var(--te-bevel-btn); }
+.gm-root .bg-knob.is-active .te-label { color: var(--te-fg); }
+.gm-root .bg-slide {
+    position: relative;
+    flex: 1 1 auto;
+    height: 1.25rem;
+    cursor: ew-resize;
+}
+.gm-root .bg-slide::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: var(--te-gauge-track);
+}
+/* The grip sits at the left edge of a full-width carrier: translateX in percent
+   is then the position on the rail. */
+.gm-root .bg-slide i { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; }
+.gm-root .bg-slide i::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: -3px;
+    width: 6px;
+    border-radius: 3px;
+    background: var(--te-fg-3);
+}
+.gm-root .bg-knob.is-active .bg-slide i::before { background: var(--te-fg); }
+
+/* ----------------------------------------------------------- Drilling (drill) */
+
+.gm-root .bg-wall {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 3.5rem;
+    border-radius: var(--te-r-ctrl);
+    overflow: hidden;
+    background: var(--te-sunk);
+    border: 1px solid var(--te-line);
+    box-shadow: var(--te-shadow-sunk);
+}
+.gm-root .bg-wall__layer {
+    position: relative;
+    height: 100%;
+    border-right: 1px solid var(--te-line-hard);
+}
+.gm-root .bg-wall__layer:last-of-type { border-right: none; }
+.gm-root .bg-wall__layer[data-hard="1"] {
+    background-image: repeating-linear-gradient(135deg, var(--te-mesh) 0 1px, transparent 1px 10px);
+}
+.gm-root .bg-wall__layer[data-hard="2"] {
+    background-image: repeating-linear-gradient(135deg, var(--te-mesh-hard) 0 1px, transparent 1px 6px);
+}
+.gm-root .bg-wall__layer[data-hard="3"] {
+    background-image:
+        repeating-linear-gradient(135deg, var(--te-mesh-hard) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(45deg, var(--te-mesh-hard) 0 1px, transparent 1px 5px);
+}
+/* The drilled hole and the tip: both full width, the hole squeezed, the tip
+   shifted. */
+.gm-root .bg-wall__hole {
+    position: absolute;
+    top: 38%;
+    bottom: 38%;
+    left: 0;
+    width: 100%;
+    background: var(--te-bark-950);
+    box-shadow: 0 0 0 1px var(--te-line-hard);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+.gm-root .bg-wall__bit { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; }
+.gm-root .bg-wall__bit::before {
+    content: "";
+    position: absolute;
+    top: 26%;
+    bottom: 26%;
+    left: -2px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--te-fg);
+}
+.gm-root .bg-wall.is-hot .bg-wall__bit::before { background: var(--te-warn); }
+.gm-root .bg-wall.is-broken .bg-wall__bit::before { background: var(--te-bad); }
+
+.gm-root .bg-layers { display: flex; width: 100%; margin-top: calc(var(--te-s2) * -1); }
+.gm-root .bg-layers span {
+    font-size: var(--te-t-caps);
+    line-height: 1.3;
+    color: var(--te-fg-3);
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.gm-root .bg-call {
+    min-height: 1.4rem;
+    font-size: var(--te-t-ui);
+    font-weight: var(--te-w-ui);
+    color: var(--te-fg-2);
+    text-align: center;
+}
+.gm-root .bg-call.is-alert { color: var(--te-warn); }
+.gm-root .bg-call.is-bad { color: var(--te-bad); }
+
+/* ---------------------------------------------------------- Searching (search) */
+
+.gm-root .bg-grid { display: grid; gap: 6px; }
+/* Every tile is a .te-btn.te-btn--secondary; only size and states live here. */
+.gm-root .bg-tile {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border-radius: var(--te-r-ctrl);
+    font-family: var(--te-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--te-t-h2);
+    color: var(--te-fg-3);
+}
+.gm-root .bg-tile.is-cursor { outline: 1px solid var(--te-fg-3); outline-offset: 1px; }
+.gm-root .bg-tile.is-open {
+    background: var(--te-sunk);
+    box-shadow: var(--te-shadow-sunk), inset 0 0 0 1px var(--te-line);
+    cursor: default;
+}
+.gm-root .bg-tile.is-near { color: var(--te-warn); }
+.gm-root .bg-tile.is-close { color: var(--te-fg); }
+.gm-root .bg-tile.is-find {
+    color: var(--te-accent-ink);
+    background: var(--te-fg);
+    box-shadow: none;
+}
+.gm-root .bg-tile svg { width: 1.25rem; height: 1.25rem; }
+
+/* -------------------------------------------------------- Spare part (parts) */
+
+.gm-root .bg-parts { display: flex; flex-direction: column; align-items: center; gap: var(--te-s5); width: 100%; }
+.gm-root .bg-parts__want { display: flex; flex-direction: column; align-items: center; gap: var(--te-s2); }
+.gm-root .bg-parts__offer { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--te-s3); }
+
+.gm-root .bg-part { display: grid; gap: 3px; padding: 8px; border-radius: var(--te-r-ctrl); }
+.gm-root .bg-part i {
+    width: .95rem;
+    height: .95rem;
+    border-radius: 2px;
+    background: var(--te-sunk);
+    box-shadow: inset 0 0 0 1px var(--te-line-soft);
+}
+.gm-root .bg-part i.is-on {
+    background: var(--te-fg-2);
+    box-shadow: var(--te-bevel-btn);
+}
+.gm-root .bg-part--want { background: var(--te-pop); border: 1px solid var(--te-line-hard); box-shadow: var(--te-bevel); }
+.gm-root .bg-part--want i.is-on { background: var(--te-fg); }
+
+/* The choices are .te-btn.te-btn--secondary too, only tall instead of wide. */
+.gm-root .bg-choice {
+    flex-direction: column;
+    gap: 6px;
+    height: auto;
+    padding: 6px 6px 8px;
+}
+.gm-root .bg-choice.is-wrong { opacity: .35; cursor: default; }
+.gm-root .bg-choice.is-right { outline: 1px solid var(--te-fg); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gm-root .bg-panel { transform: none; transition: opacity var(--te-enter) ease; }
+    .gm-root .bg-shake, .gm-root .bg-shake-b { animation: none; }
+}

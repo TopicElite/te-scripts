@@ -1,0 +1,14 @@
+@media (max-width:699px){
+  .ga-top{ flex-direction:column; align-items:stretch; gap:10px; padding:12px 14px 10px; }
+  .ga-filters{ overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; }
+  .ga-filters::-webkit-scrollbar{ display:none; }
+  .ga-filters button{ flex-shrink:0; }
+  .ga-list{ padding:12px 12px 30px; }
+  .ga-detail{ padding:8px 16px 34px; background:var(--g-bg); }
+  .ga-hero{ gap:14px; }
+  .ga-hero__img{ width:96px; height:72px; border-radius:var(--te-r-panel); }
+  .ga-hero__img svg{ width:44px; height:44px; }
+  .ga-hero h2{ font-size:20px; }
+  .ga-cols{ grid-template-columns:minmax(0,1fr); }
+  .ga-status{ flex-wrap:wrap; }
+}

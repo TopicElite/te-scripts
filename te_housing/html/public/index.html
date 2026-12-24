@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="stylesheet" href="te-ui/te-fonts.css">
+    <link rel="stylesheet" href="te-ui/te-tokens.css">
+    <link rel="stylesheet" href="te-ui/te-ui.css">
+    <link rel="stylesheet" href="css/te-builder.css">
+    <link rel="stylesheet" href="css/te-creator.css">
+    <!-- Last: lays the accent over selected and finished items, see the file. -->
+    <link rel="stylesheet" href="css/te-accent.css">
+    <!-- body.te brings an opaque background. Over the game that would be a
+         permanent black screen, even with the interface closed. -->
+    <style>html, body.te { background: transparent; overflow: hidden; }</style>
+    <title>te_housing</title>
+  </head>
+  <body class="te">
+    <noscript>
+      <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+    <div id="te-menu"></div>
+    <div id="te-builder"></div>
+    <div id="te-camera"></div>
+    <div id="te-creator"></div>
+    <div id="te-input"></div>
+    <!-- First: the texts in both languages, then the helper every other script uses. -->
+    <script src="js/i18n/en.js"></script>
+    <script src="js/i18n/de.js"></script>
+    <script src="js/te-i18n.js"></script>
+    <!-- Shared UI: theme and number formats (TEUI), icons, mesh background. -->
+    <script src="te-ui/te-ui.js"></script>
+    <script src="te-ui/te-icons.js"></script>
+    <script src="te-ui/te-mesh.js"></script>
+    <script src="js/te-menu.js"></script>
+    <script src="js/te-input.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/TransformControls.js"></script>
+    <script src="js/builder.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/creator.js"></script>
+    <!-- built files will be auto injected -->
+  </body>
+</html>

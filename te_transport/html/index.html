@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>te_transport</title>
+    <link rel="stylesheet" href="te-ui/te-fonts.css">
+    <link rel="stylesheet" href="te-ui/te-tokens.css">
+    <link rel="stylesheet" href="te-ui/te-ui.css">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="te">
+    <div id="app" class="hidden">
+      <div class="te-panel trp-panel" role="dialog" aria-modal="true" aria-labelledby="trpTitle">
+        <header class="te-masthead">
+          <span class="te-masthead__scale"></span>
+          <span class="te-mark te-mark--accent" data-icon="shield"></span>
+          <div class="te-masthead__titles">
+            <h1 id="trpTitle" class="te-h3" data-text="ui_title"></h1>
+            <div class="te-masthead__sub"><span class="te-badge te-badge--accent" data-text="ui_badge"></span></div>
+          </div>
+          <div class="te-masthead__right">
+            <button id="closeBtn" class="te-btn te-btn--ghost te-btn--icon" type="button" data-text-aria="ui_close"
+              aria-label="Close"><span data-icon="close"></span></button>
+          </div>
+        </header>
+
+        <div class="trp-body">
+          <div class="trp-col trp-col--stations">
+            <h2 class="te-row-title trp-section-title" data-text="ui_stations"></h2>
+            <ul id="stationList" class="trp-list"></ul>
+            <p class="te-meta trp-hint" data-text="ui_stations_hint"></p>
+
+            <h2 class="te-row-title trp-section-title trp-section-title--spaced" data-text="ui_delivery"></h2>
+            <ul id="deliveryList" class="trp-list trp-list--delivery"></ul>
+            <p class="te-meta trp-hint" data-text="ui_delivery_hint"></p>
+          </div>
+
+          <div class="trp-col trp-col--map">
+            <canvas id="routeMap" width="420" height="420"></canvas>
+            <p id="mapHint" class="te-meta trp-hint trp-map-hint hidden" data-text="ui_map_hint"></p>
+          </div>
+        </div>
+
+        <footer class="trp-footer">
+          <label class="te-switch">
+            <input type="checkbox" role="switch" id="testModeToggle" />
+            <span class="te-switch__track"></span>
+            <span data-text="ui_test_run"></span>
+          </label>
+
+          <div class="trp-footer-value">
+            <span class="te-label" data-text="ui_max_value"></span>
+            <span id="totalValue" class="te-num trp-value-amount">0</span>
+          </div>
+
+          <button id="confirmBtn" class="te-btn te-btn--primary te-btn--lg" disabled type="button" data-text="ui_confirm"></button>
+        </footer>
+      </div>
+    </div>
+
+    <script src="te-ui/te-icons.js"></script>
+    <script src="te-ui/te-ui.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/tel.css">
+<link rel="stylesheet" href="css/msg.css">
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/cam.css">
+</head>
+<body>
+<div class="peek" id="peek">
+  <div class="peek__case">
+    <div class="peek__screen">
+      <div class="peek__status"><span data-clock>00:00</span><span class="peek__net"><i class="bars"><b></b><b></b><b></b><b></b></i>TE</span></div>
+      <div class="peek__card" id="peekCard"></div>
+    </div>
+  </div>
+</div>
+
+<div class="booth" id="booth"></div>
+<div class="camflash" id="camflash"></div>
+<div class="camnote" id="camnote"></div>
+<div class="camhud" id="camhud"><b data-mode data-t="Camera">Camera</b><span><kbd data-t="Left mouse button">Left mouse button</kbd><span data-t="Photo">Photo</span></span><span><kbd>G</kbd><span data-t="Switch selfie">Switch selfie</span></span><span><kbd data-t="Mouse wheel">Mouse wheel</kbd>Zoom</span><span><kbd data-t="Backspace">Backspace</kbd><span data-t="Back">Back</span></span></div>
+
+<div class="stage" id="stage">
+  <div class="phone" id="phone" data-case="graphite">
+    <span class="phone__key phone__key--power" data-act="power" title="Put the phone away" data-t-title="Put the phone away"></span>
+    <span class="phone__key phone__key--v1"></span><span class="phone__key phone__key--v2"></span>
+    <div class="screen" id="screen" data-theme="dark">
+      <div class="wall"></div>
+      <div class="status" id="status">
+        <span class="status__time" data-clock>00:00</span>
+        <span class="status__island"></span>
+        <span class="status__r" data-act="cc" title="Control centre" data-t-title="Control centre"><i class="bars"><b></b><b></b><b></b><b></b></i><b class="status__te">TE</b><i class="batt"><b></b></i></span>
+      </div>
+      <main class="view" id="view"></main>
+      <div class="banner" id="banner"></div>
+      <button class="callbar" id="callbar" data-act="call-show"><span data-t="Back to the call">Back to the call</span> <span id="callbarTime"></span></button>
+      <div class="cc" id="cc"></div>
+      <div class="dim" id="dim"></div>
+      <div class="sheet" id="sheet"></div>
+      <div class="homebar" data-act="home"></div>
+    </div>
+  </div>
+</div>
+
+<script src="te-ui/te-ui.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/locales.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/tel.js"></script>
+<script src="js/msg.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/home.js"></script>
+<script src="js/cam.js"></script>
+<script src="js/media.js"></script>
+<script src="js/live.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/style.js"></script>
+<script src="js/season.js"></script>
+<script src="js/booth.js"></script>
+<script>document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T(e.dataset.t); }); document.querySelectorAll('[data-t-title]').forEach(function (e) { e.title = T(e.dataset.tTitle); }); T.start();</script>
+</body>
+</html>

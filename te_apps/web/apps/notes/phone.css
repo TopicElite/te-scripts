@@ -1,0 +1,5 @@
+@media (max-width:699px){
+  .nt-side{ padding:14px 12px 30px; }
+  .nt-main{ background:var(--nt-bg); padding:6px 16px 34px; }
+  .nt-head{ font-size:24px; height:42px; }
+}

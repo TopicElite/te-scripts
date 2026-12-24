@@ -1,0 +1,51 @@
+/* ---------------------------------------------------------------------------
+   te_humanelabs: only additions to TE UI 5 (te-ui/, synced from te_bridge/ui).
+   --------------------------------------------------------------------------- */
+/* In the game the GTA scene lies behind the NUI: no opaque ground. */
+html, body.te{ width:100%; height:100%; overflow:hidden; background:transparent; }
+
+.teh-stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+
+.teh-panel--contract{ width:34rem; }
+.teh-panel--buyer{ width:40rem; }
+
+.teh-section{ padding:var(--te-s4) var(--te-pad-panel) var(--te-pad-block); }
+.teh-section + .teh-section{ border-top:1px solid var(--te-line-soft); }
+.teh-lead{ color:var(--te-fg-2); line-height:1.5; margin:var(--te-s2) 0 0; }
+.teh-foot{ display:flex; justify-content:flex-end; align-items:center; gap:9px; padding:var(--te-s3) var(--te-pad-panel);
+  border-top:1px solid var(--te-line-soft); }
+.teh-foot .te-meta{ margin-right:auto; }
+
+/* The three ways in as a short list */
+.teh-ways{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--te-s3); margin-top:var(--te-s3); }
+.teh-way{ overflow-wrap:anywhere; padding:var(--te-s3); border:1px solid var(--te-line-soft); border-radius:var(--te-r-ctrl); background:var(--te-pop); }
+.teh-way__name{ color:var(--te-fg); font-weight:var(--te-w-ui); margin:4px 0 2px; }
+
+/* Buyer */
+.teh-row{ display:flex; align-items:baseline; gap:var(--te-s3); padding:9px 0; }
+.teh-row + .teh-row{ border-top:1px solid var(--te-line-soft); }
+.teh-row__main{ flex:1; min-width:0; }
+.teh-row__sum{ min-width:6rem; text-align:right; color:var(--te-fg); }
+.teh-sum{ display:flex; justify-content:space-between; align-items:baseline; margin-top:var(--te-s3);
+  padding-top:var(--te-s3); border-top:1px solid var(--te-line); }
+.teh-sum__value{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h1);
+  letter-spacing:var(--te-ls-h1); color:var(--te-fg); }
+
+/* Status display without focus and mouse target, at the left edge: the right one belongs to the HUD (money, weapon,
+   notifications), the chat lies above */
+.teh-status-host{ position:fixed; top:32vh; left:1.4rem; width:16rem; pointer-events:none; }
+.teh-status{ padding:var(--te-s3) var(--te-s4); border:1px solid var(--te-line-soft); border-radius:var(--te-r-ctrl);
+  background:var(--te-panel); box-shadow:var(--te-shadow-panel);
+  opacity:0; transform:translateX(-8px); transition:opacity var(--te-enter) var(--te-ease-out), transform var(--te-enter) var(--te-ease-out); }
+.teh-status.is-in{ opacity:1; transform:none; }
+.teh-status__head{ display:flex; justify-content:space-between; align-items:baseline; }
+.teh-status__value{ font-family:var(--te-font-display); font-weight:var(--te-w-figure); font-size:var(--te-t-h1);
+  letter-spacing:var(--te-ls-h1); color:var(--te-fg); }
+.teh-status__value.is-warn{ color:var(--te-warn); }
+.teh-status__value.is-crit{ color:var(--te-bad); }
+.teh-status .te-gauge{ margin:6px 0 var(--te-s2); }
+.teh-status__marks{ position:relative; height:0; }
+.teh-status__row{ display:flex; justify-content:space-between; padding:4px 0; font-size:var(--te-t-meta); }
+.teh-status__row span:first-child{ color:var(--te-fg-3); }
+.teh-status__row span:last-child{ color:var(--te-fg); }
+.teh-foot .te-btn{ white-space:nowrap; flex-shrink:0; }

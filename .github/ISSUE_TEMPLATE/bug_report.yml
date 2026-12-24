@@ -1,0 +1,97 @@
+name: Bug report
+description: A resource does not work as its README describes.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security problems do not belong here** — report them privately (see SECURITY.md).
+        Problems of te_bridge, te_staff or the panel belong to the te-admin-panel repository.
+        Remove tokens, passwords, IP addresses and player data from everything you paste.
+  - type: dropdown
+    id: resource
+    attributes:
+      label: Resource
+      options:
+        - te_apps
+        - te_arena
+        - te_banking
+        - te_carsteal
+        - te_carwax
+        - te_coinshop
+        - te_creatorcode
+        - te_crafting
+        - te_economy
+        - te_garage
+        - te_housing
+        - te_hud
+        - te_humanelabs
+        - te_mechanic
+        - te_paintball_arena
+        - te_phone
+        - te_radio
+        - te_sellshop
+        - te_tablet
+        - te_transport
+        - te_wildlife
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the resource
+      description: "`version` in its fxmanifest.lua, or the release tag."
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: bridge
+    attributes:
+      label: te_bridge version
+      description: "`version` in te_bridge/fxmanifest.lua, also shown by the console command `te_bridge integrations`."
+      placeholder: 1.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - ESX
+        - QBCore
+        - Qbox
+    validations:
+      required: true
+  - type: textarea
+    id: scripts
+    attributes:
+      label: Other scripts involved
+      description: Inventory, target, menu, dispatch, voice or HUD script, and the output of `te_bridge integrations`.
+      render: text
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Use …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: The relevant lines of the server console and the client console (F8). Redact secrets and personal data.
+      render: text

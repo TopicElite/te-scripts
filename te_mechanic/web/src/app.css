@@ -1,0 +1,774 @@
+/* ============================================================================
+   te_mechanic: ONLY resource-specific additions to TE UI.
+   Layout, panel positions, own modifiers. No raw colours, no own scale, no
+   redefined system classes (ch. 09).
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   Background. In game the GTA scene lies behind the NUI: body.te brings
+   background:var(--te-bg), and that gives a permanent black screen (ch. 08).
+   This belongs at the very top, not at the end.
+   --------------------------------------------------------------------------- */
+html, body.te, #root{ width:100%; height:100%; overflow:hidden; background:transparent; }
+html.is-browser body.te{ background:var(--te-scene); }
+
+/* Icon holder without its own system class: otherwise the SVG sits on the
+   baseline of a text line and gets a few pixels of air below. */
+span[data-icon]:not([class]){ display:inline-flex; align-items:center; justify-content:center; }
+
+/* ============================================================================
+   STAGE AND WINDOW SIZES
+
+   The panels lie above the running game scene. The stage itself takes no
+   mouse, otherwise it catches the clicks that belong to the game - only
+   what lies on the panel takes them.
+   ============================================================================ */
+.mech-scene{ position:fixed; inset:0; display:grid; padding:var(--te-s7);
+  pointer-events:none; }
+.mech-scene > *{ pointer-events:auto; min-height:0; }
+.mech-scene--center{ place-items:center; }
+.mech-scene--left{ align-items:center; justify-items:start; }
+
+/* The tablet at the counter: the widest view of the resource, because order,
+   steps and history have to stand side by side. */
+.te-panel--tablet{ width:60rem; height:41rem;
+  max-width:calc(100vw - 5rem); max-height:calc(100vh - 5rem); }
+
+/* The order card at the vehicle. Narrow: the mechanic stands at the car and
+   has to keep seeing it. */
+.te-panel--card{ width:34rem; max-height:calc(100vh - 5rem); }
+
+/* ============================================================================
+   FOOTER
+
+   The system only knows a footer on the modal (.te-modal__foot). The
+   workshop panels need one: the last server message goes there, next to the
+   action that completes the order. Built from the same tokens as the modal
+   footer, so it sits on the same edge.
+   ============================================================================ */
+.mech-foot{ display:flex; align-items:center; gap:var(--te-s3); flex-shrink:0;
+  padding:var(--te-s3) var(--te-pad-panel);
+  border-top:1px solid var(--te-line-soft); background:rgba(0,0,0,.2); }
+.mech-foot__note{ flex:1; min-width:0; }
+.mech-foot__note--bad{ color:var(--te-bad); }
+.mech-foot__actions{ display:flex; gap:var(--te-s2); flex-shrink:0; }
+
+/* ============================================================================
+   AUFTRAGSWESEN
+   ============================================================================ */
+/* Filter row above the order list, in the shape of the garage template. */
+.mech-filter{ display:flex; flex-direction:column; gap:var(--te-s2);
+  padding:0 var(--te-s3) var(--te-s2); flex-shrink:0; }
+
+.mech-list{ flex:1; min-height:0; }
+
+/* Expanded block below an order row. The buttons in it are secondary - the
+   one primary button of the view is the one that moves the order on. */
+.mech-detail__row{ display:flex; gap:var(--te-s2); margin-top:var(--te-s4); }
+.mech-detail__row:first-child{ margin-top:0; }
+.mech-detail__row .te-btn{ flex:1; }
+
+/* A work step row. The system has the activity row for it: title, sub line,
+   state on the right - here the buttons are added. */
+.mech-step{ display:flex; align-items:center; gap:var(--te-s3); padding:9px 0;
+  border-bottom:1px solid var(--te-line-soft); }
+.mech-step:last-child{ border-bottom:none; }
+.mech-step__main{ flex:1; min-width:0; }
+.mech-step__actions{ display:flex; gap:6px; flex-shrink:0; }
+
+/* Row in the discount form: the text field takes the rest, the selects and
+   the percentage have fixed widths - otherwise the row jumps as soon as a
+   longer entry is in it. */
+.mech-form{ display:flex; flex-direction:column; gap:var(--te-s3);
+  padding:var(--te-pad-block) var(--te-pad-panel) var(--te-s3); flex-shrink:0; }
+.mech-form__row{ display:flex; gap:var(--te-s2); align-items:center; }
+.mech-form__row > .te-field{ flex:1; min-width:0; }
+.mech-form__cell{ flex-shrink:0; }
+.mech-form__cell--kind{ width:9rem; }
+.mech-form__cell--scope{ width:11rem; }
+.mech-form__cell--percent{ flex:0 0 6.5rem; }
+
+/* Service book: input row, scrolling body, sections. A section has a quiet
+   label and its content below - no frame, no tile. */
+.mech-filter--row{ flex-direction:row; align-items:center; gap:var(--te-s2);
+  padding:var(--te-s2) var(--te-s3); }
+.mech-filter--row > .te-field{ flex:1; min-width:0; }
+
+.mech-scroll{ flex:1; min-height:0; overflow:auto; }
+
+.mech-section{ padding:var(--te-s3) var(--te-pad-panel) var(--te-s4); }
+.mech-section__body{ margin-top:var(--te-s3); }
+/* Unit after the key figure. The system class sets size and grey, it does
+   not bring the spacing - with '$ 3.120' the sign is in front. */
+.mech-figure__unit{ margin-left:var(--te-s2); }
+
+/* The browser puts its own arrow buttons into a number field. They are
+   bright, outside any scale and can only be switched off like this. */
+.te-field input[type="number"]{ -moz-appearance:textfield; }
+.te-field input[type="number"]::-webkit-inner-spin-button,
+.te-field input[type="number"]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+
+.mech-section__note{ margin:0; padding:0 var(--te-pad-panel) var(--te-s2);
+  font-size:var(--te-t-meta); color:var(--te-warn); }
+
+/* ============================================================================
+   SELECT FIELD
+
+   The browser draws the open list of a native <select> itself. In the FiveM
+   overlay that gives the system look - bright rows, blue highlight - which
+   CSS cannot change. Hence an own component from .te-field and .te-dropdown,
+   as in te_garage.
+   ============================================================================ */
+.mech-select{ width:100%; font:inherit; text-align:left; cursor:pointer; }
+.mech-select:disabled{ cursor:not-allowed; opacity:.5; }
+.mech-select--sm{ height:var(--te-h-btn-sm); }
+.mech-select__value{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.mech-select svg{ transition:transform 180ms var(--te-ease-in-out); }
+.mech-select[aria-expanded="true"] svg{ transform:rotate(180deg); }
+.mech-dropdown{ position:fixed; right:auto; max-height:15rem; overflow:auto;
+  z-index:var(--te-z-toast); }
+
+/* Colleague list in the handover modal: the list brings its own inner
+   spacing, in the modal body it sits flush. */
+.mech-handover{ padding:0; max-height:16rem; }
+
+/* ---------------------------------------------------------------------------
+   Order card at the vehicle
+
+   The key figure of the card is the amount - exactly once, right below the
+   header (ch. 05). Below, the blocks in the same inner width as the panel,
+   so everything stands on one edge.
+   --------------------------------------------------------------------------- */
+.mech-card__figure{ padding:var(--te-s5) var(--te-pad-panel) var(--te-pad-block); }
+.mech-card__block{ padding:var(--te-s3) var(--te-pad-panel); }
+.mech-card__steps{ flex:1; min-height:0; overflow:auto;
+  padding:var(--te-s3) var(--te-pad-panel) var(--te-pad-block); }
+
+/* A bar that runs down a fixed time. It fills through transform: animating
+   the width costs layout and paint in every frame, and this runs during the
+   game. The view sets the duration because only it knows it - it comes from
+   Lua. */
+.mech-fill--timed{ width:100%; transform-origin:left center;
+  transition-property:transform; transition-timing-function:linear; }
+
+/* ============================================================================
+   WORK HUD
+
+   Everything here lies in the running game and takes no mouse. The hint card
+   itself is a system component (.te-guide); only the places on screen are
+   here.
+   ============================================================================ */
+.mech-hud-bar{ position:fixed; left:50%; bottom:9rem; transform:translateX(-50%);
+  width:26rem; padding:var(--te-s3) var(--te-pad-block);
+  border-radius:var(--te-r-ctrl); pointer-events:none;
+  background:rgba(10,11,13,.86); border:1px solid var(--te-line);
+  box-shadow:var(--te-shadow-pop); }
+
+.mech-hud-key{ position:fixed; left:50%; bottom:6rem; transform:translateX(-50%);
+  pointer-events:none; }
+
+/* ============================================================================
+   NOTIFICATIONS
+
+   '.te-toasts' is 'position:absolute' in the system - meant for a page with a
+   positioned holder. There is none here: the tiles lie above the game scene
+   while no panel has to be open below them. So 'fixed'.
+
+   'pointer-events:none' is required, not cosmetic: the notification appears
+   without the UI getting focus. Without this line an invisible 330 px wide
+   area would lie in the top right corner that the player could not click
+   through - a dead spot in game nobody can explain.
+   ============================================================================ */
+.mech-toasts{ position:fixed; pointer-events:none; }
+
+/* ============================================================================
+   CONFIRMATIONS
+
+   The body of a '.te-modal'. The lines come worded from Lua, only how they
+   sit is here.
+   ============================================================================ */
+.mech-dialog__line{ margin:0; font-size:var(--te-t-body); line-height:1.5;
+  color:var(--te-fg-2); }
+.mech-dialog__lines{ display:flex; flex-direction:column; gap:var(--te-s2); }
+
+/* The total of an estimate is the line that matters - it stands apart and in
+   the figure font, so it does not drown in the running text. */
+.mech-dialog__lines .mech-dialog__line:last-child{ color:var(--te-fg); }
+
+.mech-dialog__field{ display:flex; flex-direction:column; gap:var(--te-s2);
+  margin-top:var(--te-s4); }
+
+/* ============================================================================
+   CUSTODY
+
+   The custody lot from the customer's view: one row per vehicle. Whoever
+   takes back a vehicle with open work confirms that in the row itself - it
+   stands out for that instead of putting a modal over the list.
+   ============================================================================ */
+.mech-custody__row{ padding:var(--te-s4) 0; }
+.mech-custody__row + .mech-custody__row{ border-top:1px solid var(--te-line); }
+.mech-custody__row.is-asking{ background:var(--te-accent-wash);
+  margin:0 calc(var(--te-pad-block) * -1);
+  padding-left:var(--te-pad-block); padding-right:var(--te-pad-block); }
+.mech-custody__ask{ margin-top:var(--te-s3); }
+
+/* Hint row that has to warn: open work is lost. */
+.te-meta--warn{ color:var(--te-warn); }
+
+/* ============================================================================
+   INSPECTION STICKER
+
+   The roadside check. It is read in a hurry, so the whole message is in the
+   first two lines: the state as a word, the date below it. The master data
+   stands below as a record, behind the hairline - it names the car, it is
+   not the message.
+
+   The card is the narrow one (.te-panel--card): the officer stands at the
+   vehicle and has to keep seeing it.
+   ============================================================================ */
+/* More space above the headline than below (ch. 03). */
+.mech-inspect__lead{ display:flex; align-items:center; gap:var(--te-s3);
+  padding:var(--te-s5) var(--te-pad-panel) 0; min-width:0; }
+
+/* The system knows the live dot as neutral and as alert (.te-dot--alert). It
+   lacks the stage before, and a sticker that is due soon needs exactly that:
+   no alarm, but not inconspicuous either. Built from the system's warning
+   tone, without the pulsing ring - that belongs to the alarm. */
+.mech-inspect__dot--warn{ background:var(--te-warn); }
+
+.mech-inspect__detail{ margin:var(--te-s2) 0 0;
+  padding:0 var(--te-pad-panel); font-size:var(--te-t-body); color:var(--te-fg-2); }
+.mech-inspect__note{ margin:var(--te-s1) 0 0; padding:0 var(--te-pad-panel); }
+
+/* The finding the check continues for. Same surface as the system's warning
+   chip (.te-status--warn), only as a row instead of a chip: a whole sentence
+   in capitals would be a sign, not a hint. */
+.mech-inspect__flag{ display:flex; align-items:center; gap:var(--te-s2);
+  margin:var(--te-s4) var(--te-pad-panel) 0;
+  padding:var(--te-s2) var(--te-s3); border-radius:var(--te-r-ctrl);
+  font-size:var(--te-t-body); color:var(--te-warn);
+  background:var(--te-warn-wash); border:1px solid var(--te-warn-edge); }
+.mech-inspect__flag .te-req__icon{ color:var(--te-warn); }
+
+/* The record header as a surface of its own: it carries the mesh, and a mesh
+   surface needs its own bottom edge. Before, the block ended on the baseline
+   of the last line - the mesh would have looked cut off there. Below the same
+   inner spacing as the system's record header (--te-pad-block). */
+.mech-inspect__head{ padding-bottom:var(--te-pad-block); }
+
+.mech-inspect__facts{ padding:0 var(--te-pad-panel) var(--te-pad-block); }
+
+/* ============================================================================
+   DIAGNOSIS
+
+   Two columns: on the left the damage that goes into the estimate anyway, on
+   the right core and wear parts to add. Without optional parts one column
+   remains.
+   ============================================================================ */
+.te-panel--diag{ width:62rem; max-height:calc(100vh - 5rem); }
+.mech-diag{ display:grid; grid-template-columns:1fr 1fr;
+  gap:var(--te-s3) var(--te-s5); align-items:start; min-height:0; }
+.mech-diag--single{ grid-template-columns:1fr; }
+.mech-diag__col{ display:flex; flex-direction:column; min-width:0;
+  max-height:46vh; overflow-y:auto; }
+
+/* A selectable row. The checkbox is drawn by hand: the native checkbox draws
+   the system look in the FiveM overlay. */
+.mech-pick{ cursor:pointer; }
+.mech-pick__box{ position:relative; flex-shrink:0; width:1.7rem; height:1.7rem;
+  margin-right:var(--te-s1); appearance:none; cursor:pointer;
+  border-radius:var(--te-r-chip); background:var(--te-bark-900);
+  border:1px solid var(--te-fg-4); }
+.mech-pick__box:checked{ background:var(--te-accent); border-color:var(--te-accent); }
+.mech-pick__box:checked::after{ content:""; position:absolute; left:.55rem; top:.2rem;
+  width:.4rem; height:.8rem; border:solid var(--te-accent-ink);
+  border-width:0 .2rem .2rem 0; transform:rotate(45deg); }
+.mech-pick.is-on{ background:var(--te-accent-wash); }
+.mech-pick__head{ display:flex; align-items:baseline; justify-content:space-between;
+  gap:var(--te-s3); }
+.mech-diag__hint{ margin-bottom:var(--te-s2); }
+.mech-diag__group + .mech-diag__group{ margin-top:var(--te-s4); }
+
+/* ============================================================================
+   VEHICLE CONDITION AT THE WHEEL
+
+   Not a panel but two free pieces in the style of the server HUD: no
+   background, slanted, with a drop shadow. Lua sets the corner and the
+   distance in vh (Config.VehicleHud), the view writes them as top/left etc.
+   onto the element - so no place here.
+
+   Counts in vh like the server HUD so both look like one piece. Colours are
+   the signal tokens (independent of the accent); glow only with data-glow="on".
+   ============================================================================ */
+.mech-vc{ position:fixed; display:flex; flex-direction:column; gap:.5vh;
+  pointer-events:none; font-family:var(--te-font-display);
+  text-shadow:.2vh .2vh 0 rgba(0,0,0,.5); }
+.mech-vc__line{ display:flex; align-items:center; gap:.7vh; color:var(--te-fg);
+  transform:skewX(-7.5deg); }
+.mech-vc__icon{ display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; width:1.7vh; height:1.7vh; }
+.mech-vc__icon svg{ width:100%; height:100%; }
+.mech-vc__plate, .mech-vc__value{ font-size:1.75vh; line-height:1.1; font-weight:600;
+  letter-spacing:.08vh; }
+
+/* The tile row: icon and value, below a strip that shows the condition as a
+   fill level. The grade sets the colour, icon and strip glow in it. */
+.mech-vi{ position:fixed; display:flex; align-items:center; gap:1vh;
+  pointer-events:none; transform:skewX(-7.5deg); }
+.mech-vi__item{ position:relative; display:flex; align-items:center; justify-content:center;
+  gap:.7vh; height:3vh; padding:0 .9vh; border-radius:var(--te-r-chip);
+  border:.1vh solid rgba(255,255,255,.1); color:rgba(255,255,255,.5); }
+.mech-vi__item svg{ flex-shrink:0; width:1.7vh; height:1.7vh; }
+:root[data-glow="on"] .mech-vi__item svg{ filter:drop-shadow(0 0 1.7vh currentColor); }
+.mech-vi__text{ font-family:var(--te-font-display);
+  font-size:1.35vh; font-weight:600; line-height:1; letter-spacing:.06vh;
+  white-space:nowrap; }
+.mech-vi__item--ok{ color:var(--te-ok); }
+.mech-vi__item--warn{ color:var(--te-warn); }
+.mech-vi__item--crit{ color:var(--te-bad); animation:mech-vi-pulse 1.6s ease-in-out infinite; }
+.mech-vi__stripe{ position:absolute; bottom:-.75vh; left:.9vh; right:.9vh; height:.15vh;
+  border-radius:5vh; background:rgba(255,255,255,.05); overflow:hidden; }
+.mech-vi__fill{ display:block; height:100%; border-radius:5vh;
+  background:currentColor; }
+:root[data-glow="on"] .mech-vi__fill{ box-shadow:0 0 1.7vh currentColor; }
+
+@keyframes mech-vi-pulse{
+  0%, 100%{ opacity:1; }
+  50%{ opacity:.45; }
+}
+
+/* ============================================================================
+   DYNO
+
+   Without focus: the display comes and goes with the measurement, so it
+   takes no mouse and has no close button.
+
+   At the top below the compass: the bottom centre belongs to status rings, key
+   hint and progress of the HUD.
+   ============================================================================ */
+.mech-dyno{ position:fixed; left:50%; top:9vh; transform:translateX(-50%);
+  width:44rem; display:flex; flex-direction:column; gap:var(--te-s3);
+  padding:var(--te-pad-block) var(--te-pad-panel); pointer-events:none;
+  border-radius:var(--te-r-panel);
+  background:rgba(10,11,13,.86); border:1px solid var(--te-line);
+  box-shadow:var(--te-shadow-panel); }
+.mech-dyno__head{ display:flex; align-items:center; justify-content:space-between;
+  gap:var(--te-s3); }
+.mech-dyno__stats{ display:flex; gap:var(--te-s8); }
+.mech-dyno__chart{ height:13rem; }
+.mech-dyno__chart .te-chart__head{ padding:0 0 var(--te-s1); }
+.mech-dyno__chart .te-chart__plot{ padding:0; }
+
+/* ============================================================================
+   VEHICLE CONTROLS AT THE WHEEL
+
+   A bar at the bottom edge, not a column: you operate your car while looking
+   at it. A side column takes half the screen and covers exactly what it is
+   about.
+   ============================================================================ */
+.mech-vehicle{ position:fixed; inset:auto 0 0 0; display:flex; flex-direction:column;
+  align-items:center; gap:var(--te-s2); padding-bottom:var(--te-s5);
+  pointer-events:none; }
+.mech-vehicle > *{ pointer-events:auto; }
+
+.mech-vbar__wrap{ display:flex; flex-direction:column; align-items:center;
+  gap:var(--te-s2); }
+.mech-vbar__close{ pointer-events:none; }
+
+.mech-vbar{ display:flex; align-items:stretch; gap:var(--te-s3);
+  padding:var(--te-s3) var(--te-pad-block);
+  border-radius:var(--te-r-panel);
+  background:var(--te-panel); border:1px solid var(--te-line);
+  box-shadow:var(--te-shadow-panel), var(--te-bevel); }
+/* Groups are separated by a hairline, not by spacing alone: otherwise the bar
+   reads as a row of twenty equal buttons instead of five groups. */
+.mech-vbar__group{ display:flex; align-items:center; gap:6px;
+  padding-right:var(--te-s3); border-right:1px solid var(--te-line-soft); }
+.mech-vbar__group:last-of-type{ padding-right:0; border-right:none; }
+.mech-vbar__stack{ display:flex; flex-direction:column; gap:6px; }
+.mech-vbar__rows{ display:flex; flex-direction:column; gap:6px; }
+.mech-vbar__row{ display:flex; gap:6px; }
+.mech-vbar__grid{ display:grid; grid-template-columns:repeat(2,auto); gap:6px; }
+.mech-vbar__stats{ display:flex; flex-direction:column; justify-content:center;
+  gap:6px; width:12rem; padding-left:var(--te-s3);
+  border-left:1px solid var(--te-line-soft); }
+.mech-vbar__stats .te-gauge__label{ width:4.5rem; }
+
+/* The switch of the bar. Icon and word together, with a held state - the
+   system has no such component, so it is here. Tokens, radius and curves are
+   those of .te-btn, the active state is that of the active tab. */
+.mech-ctl{ position:relative; width:4.5rem; min-height:3.4rem;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:5px; padding:7px 5px; cursor:pointer;
+  font-family:var(--te-font); font-size:var(--te-t-caps);
+  font-weight:var(--te-w-ui); line-height:1;
+  color:var(--te-fg-3); background:rgba(255,255,255,.022);
+  border:1px solid var(--te-line); border-radius:var(--te-r-ctrl);
+  box-shadow:var(--te-bevel);
+  transition:color var(--te-base) ease, background-color var(--te-base) ease,
+             border-color var(--te-base) ease, transform var(--te-fast) var(--te-ease-out); }
+.mech-ctl:hover{ color:var(--te-fg-2); background:rgba(255,255,255,.05);
+  border-color:var(--te-line-hard); }
+.mech-ctl:active{ transform:scale(.97); }
+.mech-ctl:focus-visible{ outline:none;
+  box-shadow:var(--te-bevel), 0 0 0 2px rgba(240,241,239,.42); }
+.mech-ctl:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+.mech-ctl.is-active{ color:var(--te-accent-hi); background:var(--te-accent-wash);
+  border-color:var(--te-accent-edge); }
+.mech-ctl--wide{ width:7rem; }
+.mech-ctl__icon{ display:flex; align-items:center; justify-content:center; }
+.mech-ctl__icon svg{ width:calc(18 * var(--te-px)); height:calc(18 * var(--te-px)); }
+.mech-ctl__label{ text-align:center; }
+.mech-ctl__key{ position:absolute; top:-7px; right:-7px; }
+
+/* ============================================================================
+   DRAWER ABOVE THE BAR
+
+   It comes out when needed and frees the screen afterwards - so it lies ABOVE
+   the bar and not next to it.
+   ============================================================================ */
+.mech-vdrawer{ display:flex; gap:var(--te-s5); max-width:min(80rem, 92vw);
+  max-height:52vh; overflow:auto;
+  padding:var(--te-pad-block) var(--te-pad-panel);
+  border-radius:var(--te-r-panel);
+  background:var(--te-panel); border:1px solid var(--te-line);
+  box-shadow:var(--te-shadow-panel), var(--te-bevel); }
+.mech-vdrawer__block{ display:flex; flex-direction:column; gap:var(--te-s2);
+  min-width:0; }
+
+/* The system's segment filter, only wrapping: zones and profiles are several
+   switches side by side, and they have to fit into a row that is not
+   arbitrarily wide. Modifier on the component, no redefinition. */
+.mech-opts{ display:flex; flex-wrap:wrap; height:auto; }
+.mech-opts button{ height:var(--te-h-btn-sm); display:inline-flex;
+  align-items:center; gap:6px; }
+.mech-opts__static{ display:inline-flex; align-items:center; gap:6px;
+  height:var(--te-h-btn-sm); padding:0 var(--te-s3);
+  font-size:var(--te-t-caps); color:var(--te-fg-3); }
+.mech-swatch{ width:11px; height:11px; flex-shrink:0; border-radius:3px;
+  border:1px solid var(--te-line-hard); }
+
+/* ============================================================================
+   TUNING-EDITOR
+   ============================================================================ */
+/* The sliders stand close: every row brings its own padding, because the
+   selected row gets a surface - without padding the slider would stick to
+   its edge. */
+.mech-editor__sliders{ display:flex; flex-direction:column; gap:var(--te-s1); }
+
+/* View buttons below the header, as in the catalog. */
+.mech-editor__controls{ display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--te-s2); padding:var(--te-s2) var(--te-pad-panel) 0; flex-shrink:0; }
+
+/* Step size: label and select in one row - two values need no row of their
+   own below a label. */
+.mech-editor__step{ display:flex; align-items:center; justify-content:space-between;
+  gap:var(--te-s3); padding-top:0; padding-bottom:0; }
+
+/* Key hints in the footer. The key is the system component (.te-key), only
+   several side by side. */
+.mech-editor__keys{ display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--te-s1) var(--te-s3); }
+.mech-editor__key{ display:inline-flex; align-items:center; gap:6px; }
+
+/* A slider row. The selected one - the one the arrow keys act on - carries
+   the system's selection (ch. 05, lists): raised surface, hard edge, neutral
+   3 px bar on the left. No green, no colour: selection is not a status. */
+.mech-knob{ position:relative; padding:var(--te-s2) var(--te-s3);
+  border-radius:var(--te-r-ctrl);
+  transition:background-color var(--te-base) ease, box-shadow var(--te-base) ease; }
+.mech-knob.is-current{ background:var(--te-raised);
+  box-shadow:inset 0 0 0 1px var(--te-line-hard); }
+.mech-knob.is-current::before{ content:""; position:absolute; left:0;
+  top:var(--te-s2); bottom:var(--te-s2); width:3px; border-radius:3px;
+  background:var(--te-fg-2); }
+/* The active element leads: the label of the selected row is full. */
+.mech-knob.is-current .te-label{ color:var(--te-fg); }
+.mech-knob__note{ display:block; margin-top:var(--te-s1); }
+
+/* ============================================================================
+   RANGE SLIDER
+
+   Two system sliders on one track. Their own tracks become transparent, the
+   range draws the shared one - with the fill between the handles, neutral
+   like a condition bar (--te-gauge-ok).
+
+   The rail for the fill is inset by half a handle (7 px, the system handle
+   is 14 px): the centre of a handle never reaches the edge of the track, and
+   the fill should end exactly below the handles. Pixels and not rem, because
+   the handle itself is in pixels.
+   ============================================================================ */
+.mech-range__body{ position:relative; height:16px; }
+.mech-range__track{ position:absolute; left:0; right:0; top:50%; height:5px;
+  margin-top:-2.5px; border-radius:999px; background:var(--te-gauge-track);
+  box-shadow:var(--te-shadow-sunk); }
+.mech-range__rail{ position:absolute; left:7px; right:7px; top:50%; height:5px;
+  margin-top:-2.5px; pointer-events:none; }
+.mech-range__fill{ position:absolute; top:0; bottom:0; border-radius:999px;
+  background:var(--te-gauge-ok); }
+.te-slider.mech-range input[type="range"]{ position:absolute; inset:0;
+  pointer-events:none; }
+.te-slider.mech-range input[type="range"]::-webkit-slider-runnable-track{
+  background:none; box-shadow:none; }
+.te-slider.mech-range input[type="range"]::-moz-range-track{ background:none; }
+/* Only the handles take the mouse - otherwise the upper slider catches every
+   click on the track and the lower handle cannot be grabbed any more. */
+.te-slider.mech-range input[type="range"]::-webkit-slider-thumb{ pointer-events:auto; }
+.te-slider.mech-range input[type="range"]::-moz-range-thumb{ pointer-events:auto; }
+.te-slider.mech-range input.is-top{ z-index:1; }
+
+/* ============================================================================
+   SWITCH
+
+   On/off for xenon and backfires. The system has no switch, and the segment
+   filter is none (see components/ui.jsx, Switch). Built from the tokens of
+   field and slider: sunken track, bright knob.
+   On means: knob right and bright, track raised, word full. No green - "on"
+   is a state, and states are neutral.
+   The knob moves by transform (movement on screen: ease-in-out), the colours
+   change with 'ease' like every colour change in the system.
+   ============================================================================ */
+.mech-switch{ display:inline-flex; align-items:center; gap:var(--te-s3);
+  height:var(--te-h-btn-sm); padding:0 var(--te-s1) 0 0; border:none;
+  background:none; cursor:pointer; border-radius:var(--te-r-btn-sm);
+  font-family:var(--te-font); font-size:var(--te-t-body);
+  font-weight:var(--te-w-ui); color:var(--te-fg-2);
+  transition:color var(--te-base) ease; }
+.mech-switch:hover{ color:var(--te-fg); }
+.mech-switch:focus-visible{ outline:none; box-shadow:0 0 0 2px rgba(255,255,255,.42); }
+.mech-switch:disabled{ cursor:not-allowed; opacity:.45; }
+.mech-switch:disabled:hover{ color:var(--te-fg-2); }
+.mech-switch__track{ position:relative; flex-shrink:0; width:2rem; height:1.125rem;
+  border-radius:999px; background:var(--te-sunk);
+  border:1px solid var(--te-line-hard); box-shadow:var(--te-shadow-sunk);
+  transition:background-color var(--te-base) ease; }
+.mech-switch__knob{ position:absolute; top:50%; left:2px; width:.75rem; height:.75rem;
+  margin-top:-.375rem; border-radius:50%; background:var(--te-fg-4);
+  transition:transform var(--te-base) var(--te-ease-in-out),
+             background-color var(--te-base) ease; }
+.mech-switch.is-on{ color:var(--te-fg); }
+.mech-switch.is-on .mech-switch__track{ background:var(--te-raised); }
+.mech-switch.is-on .mech-switch__knob{ transform:translateX(.875rem); background:var(--te-fg); }
+/* Reduced motion: the knob jumps instead of moving. The colour change stays
+   - it is what makes the new state readable (ch. 06). */
+@media (prefers-reduced-motion: reduce){
+  .mech-switch__knob{ transition:background-color var(--te-base) ease; }
+}
+
+/* ============================================================================
+   COLOUR PICKER
+
+   Built by hand instead of <input type="color">: that opens the operating
+   system's colour dialog, which a CEF page in game cannot show. The hue
+   slider is the system slider, only with the spectrum as its track.
+   ============================================================================ */
+.mech-picker{ display:flex; flex-direction:column; gap:var(--te-s3); width:15rem; }
+.mech-picker__pad{ position:relative; height:8rem; cursor:crosshair;
+  border-radius:var(--te-r-ctrl); border:1px solid var(--te-line);
+  background-image:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent); }
+.mech-picker__dot{ position:absolute; width:12px; height:12px;
+  margin:-6px 0 0 -6px; border-radius:50%; pointer-events:none;
+  border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.6); }
+/* The only raw values of this file, and they have no token: the colour field
+   shows saturation and brightness against black and white, the track the
+   full hue circle. Both are the subject itself, not design. */
+.mech-picker__hue input[type="range"]::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); }
+.mech-picker__hue input[type="range"]::-moz-range-track{
+  background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
+.mech-picker__row{ display:flex; align-items:center; gap:var(--te-s2); }
+.mech-picker__row > .te-field{ flex:1; min-width:0; }
+.mech-picker__preview{ width:var(--te-h-field); height:var(--te-h-field);
+  flex-shrink:0; border-radius:var(--te-r-ctrl);
+  border:1px solid var(--te-line-hard); box-shadow:var(--te-bevel); }
+
+/* Light picker: only hue and saturation. Brightness is fixed at full (neon
+   knows none), so the vertical axis and with it the black go away - the
+   field becomes a band from white to the full hue. */
+.mech-picker--bright .mech-picker__pad{ height:2.5rem;
+  background-image:linear-gradient(to right, #fff, transparent); }
+
+/* ============================================================================
+   LIGHT IN THE DRAWER
+
+   Header of a block: the label on the left, its main switch on the right.
+   The switch belongs to the whole block, not to one row in it.
+   ============================================================================ */
+.mech-vdrawer__head{ display:flex; align-items:center; justify-content:space-between;
+  gap:var(--te-s4); }
+/* Segments in the drawer as wide as their content, not as the block -
+   otherwise the tube choice stretches over the whole width and the buttons
+   stick to the left in an empty trough. */
+.mech-vdrawer__block > .te-segment{ align-self:flex-start; }
+/* The colour fields have a fixed width; the block must not shrink below it,
+   otherwise they push into the neighbouring block. */
+.mech-vdrawer__block--fixed{ flex-shrink:0; }
+.mech-vdrawer__row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.mech-vdrawer__sub{ margin-top:var(--te-s2); }
+.mech-vdrawer__hint{ max-width:22rem; }
+/* A locked segment button (patterns with neon switched off). The system does
+   not know the state on a segment - dimmed like every locked component. */
+.mech-opts button:disabled{ opacity:.45; cursor:not-allowed; }
+.mech-opts button:disabled:hover{ color:var(--te-fg-3); }
+
+/* Xenon colours. The surface IS the colour of the light (data, not a token).
+   The selected one carries a neutral ring - selection is not a status, green
+   is reserved for the primary button. */
+.mech-xenon{ display:flex; flex-direction:column; gap:var(--te-s2); }
+.mech-xenon__swatches{ display:grid; grid-template-columns:repeat(7, 1.5rem);
+  gap:var(--te-s2); }
+.mech-xenon__swatch{ width:1.5rem; height:1.5rem; padding:0; cursor:pointer;
+  border-radius:var(--te-r-ctrl); border:1px solid var(--te-line-hard);
+  box-shadow:var(--te-bevel);
+  transition:transform var(--te-fast) var(--te-ease-out), opacity var(--te-base) ease; }
+.mech-xenon__swatch:active{ transform:scale(.97); }
+.mech-xenon__swatch:focus-visible{ outline:none;
+  box-shadow:var(--te-bevel), 0 0 0 2px rgba(255,255,255,.42); }
+.mech-xenon__swatch.is-picked{ box-shadow:0 0 0 2px var(--te-panel), 0 0 0 3px var(--te-fg); }
+.mech-xenon__swatch:disabled{ opacity:.35; cursor:not-allowed; transform:none; }
+
+/* ============================================================================
+   NEON PATTERNS
+
+   Steps as rows of a fixed grid: number, colour, tubes, on, pause, remove.
+   The header stands once above all instead of as a label in every row. The
+   selected row - the colour picker on the right belongs to it - carries the
+   system's selection like a slider row in the editor (.mech-knob).
+   ============================================================================ */
+.mech-pattern{ gap:var(--te-s3); }
+.mech-pattern__head{ display:flex; align-items:center; justify-content:space-between;
+  gap:var(--te-s4); }
+.mech-pattern__count{ color:var(--te-fg-3); }
+.mech-pattern__body{ display:flex; flex-wrap:wrap; align-items:flex-start;
+  gap:var(--te-s5); }
+.mech-pattern__steps{ display:flex; flex-direction:column; gap:var(--te-s1); min-width:0; }
+.mech-pattern__add{ align-self:flex-start; margin-top:var(--te-s1); }
+.mech-pattern__picker{ display:flex; flex-direction:column; gap:var(--te-s2); }
+.mech-pattern__empty{ padding:var(--te-s4) 0; }
+.mech-pattern__foot{ display:flex; align-items:center; justify-content:flex-end;
+  gap:var(--te-s2); }
+
+.mech-pstep{ position:relative; display:grid;
+  grid-template-columns:1.25rem 1.75rem auto 6rem 6rem var(--te-h-btn-sm);
+  align-items:center; gap:var(--te-s2); padding:var(--te-s1) var(--te-s2);
+  border-radius:var(--te-r-ctrl);
+  transition:background-color var(--te-base) ease, box-shadow var(--te-base) ease; }
+.mech-pstep--head{ padding-top:0; padding-bottom:0; }
+.mech-pstep.is-current{ background:var(--te-raised);
+  box-shadow:inset 0 0 0 1px var(--te-line-hard); }
+.mech-pstep.is-current::before{ content:""; position:absolute; left:0;
+  top:var(--te-s2); bottom:var(--te-s2); width:3px; border-radius:3px;
+  background:var(--te-fg-2); }
+.mech-pstep__index{ text-align:right; color:var(--te-fg-3); }
+.mech-pstep.is-current .mech-pstep__index{ color:var(--te-fg); }
+.mech-pstep__swatch{ width:1.75rem; height:1.75rem; padding:0; cursor:pointer;
+  border-radius:var(--te-r-ctrl); border:1px solid var(--te-line-hard);
+  box-shadow:var(--te-bevel); transition:transform var(--te-fast) var(--te-ease-out); }
+.mech-pstep__swatch:active{ transform:scale(.97); }
+.mech-pstep__swatch:focus-visible{ outline:none;
+  box-shadow:var(--te-bevel), 0 0 0 2px rgba(255,255,255,.42); }
+.mech-pstep__zones{ height:var(--te-h-btn-sm); flex-wrap:nowrap; padding:2px; }
+.mech-pstep__zones button{ height:auto; }
+/* The system's number field at button height: it stands in a row with
+   segment and icon button. The unit is in the field, right of the number. */
+.mech-pstep__ms{ height:var(--te-h-btn-sm); padding:0 var(--te-s2); gap:var(--te-s1); }
+.mech-pstep__ms input{ text-align:right; }
+/* The header above the time fields stands on the right, above the figure
+   column. The unit behind it is half a field wide - the headers move in by
+   that much. */
+.mech-pstep__numhead{ text-align:right; padding-right:calc(var(--te-s2) + 1.75em); }
+
+/* Values in the drawer: key/value instead of buttons, so nobody takes them
+   for switches by mistake. */
+.mech-vdrawer__facts{ margin-top:var(--te-s2); }
+.mech-vdrawer__switches{ display:flex; flex-wrap:wrap; gap:var(--te-s1) var(--te-s5); }
+.mech-vdrawer__actions{ display:flex; flex-wrap:wrap; gap:6px; margin-top:var(--te-s2); }
+
+/* The way back in the header: the same chevron as in the list, only turned
+   to the left. */
+.mech-back svg{ transform:rotate(90deg); }
+
+/* ============================================================================
+   CATALOG
+
+   The stage IS the game scene: the vehicle stands free in the picture, the
+   column hangs on the left next to it. So the stage lies as a surface of its
+   own behind everything and takes the mouse for turning and zooming - but it
+   must never lie above the column, or nothing there is clickable any more.
+   ============================================================================ */
+.mech-stage{ position:fixed; inset:0; z-index:0; cursor:grab; }
+.mech-stage:active{ cursor:grabbing; }
+.mech-stage__hint{ position:absolute; left:50%; bottom:var(--te-s6);
+  transform:translateX(-50%); pointer-events:none; }
+
+.te-panel--catalog{ width:30rem; height:100%; max-height:calc(100vh - 5rem); }
+
+/* Tab row that may wrap. The system puts the tabs in ONE row - right for a
+   wide window, and in a narrow column it cuts off the last tab without
+   anyone noticing. */
+.mech-tabs--wrap{ flex-wrap:wrap; }
+
+.mech-catalog__controls{ display:flex; flex-wrap:wrap; align-items:center;
+  gap:var(--te-s2); padding:var(--te-s1) var(--te-s3) var(--te-s2);
+  flex-shrink:0; }
+.mech-catalog__discount{ padding-top:0; color:var(--te-fg-3); }
+.mech-catalog__tiles{ flex:1; min-height:0;
+  grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); }
+/* The empty state stands in the grid - over the full width, otherwise it
+   squeezes into one tile column. */
+.mech-catalog__tiles > .te-empty{ grid-column:1/-1; }
+
+.mech-stagectl{ display:flex; flex-direction:column; gap:var(--te-s2); width:100%; }
+
+/* ============================================================================
+   LEISTUNGSKACHEL
+   ============================================================================ */
+.mech-tile{ cursor:pointer; }
+.mech-tile.is-locked{ cursor:not-allowed; }
+.mech-tile .te-tile__art{ height:4.4rem; flex-basis:4.4rem; }
+.mech-tile .te-tile__art svg{ width:calc(26 * var(--te-px)); height:calc(26 * var(--te-px)); }
+.mech-tile__foot{ display:flex; align-items:center; gap:var(--te-s2); }
+.mech-tile__price{ font-size:var(--te-t-meta); margin-right:auto; }
+.mech-tile__check{ display:flex; color:var(--te-accent-hi); }
+.mech-tile__check svg{ width:calc(14 * var(--te-px)); height:calc(14 * var(--te-px)); }
+/* The chevron lies in the picture area, top right - at the height of the
+   icon, not in a row of its own below. */
+.mech-tile__chevron{ position:absolute; top:5px; right:6px; z-index:2; }
+.mech-tile__chevron.is-open{ transform:rotate(180deg); }
+
+/* The expanded block runs over the whole grid width. In a tile of 8.5rem a
+   variant list cannot be read, and a tile three times as high as its
+   neighbours tears the grid apart. */
+.mech-tile__detail{ grid-column:1/-1; margin:0 0 var(--te-s2); }
+
+/* Rims: the longest grid of the catalog, so numbers instead of words. */
+/* NO scroll area of its own: the grid already sits in '.mech-scroll'
+   (flex:1; overflow:auto), and a nested scroller with a max-height would cap
+   the list and, as the height does not divide into whole rows, cut off the
+   last row. The list runs to the bottom and the panel scrolls it - tabs and
+   'Stock' scroll along, which leaves more room for long lists.
+   'grid-auto-rows' stays: it keeps the rows the same height, even when a
+   rim name is longer. */
+.mech-wheels{ display:grid; grid-template-columns:repeat(auto-fill,minmax(3rem,1fr));
+  grid-auto-rows:var(--te-h-btn-sm);
+  gap:5px; margin-top:var(--te-s2); }
+/* The selected rim is highlighted neutrally - like a selected list row, not
+   like a primary button. */
+.mech-wheels .te-btn.is-picked{ color:var(--te-fg);
+  box-shadow:var(--te-bevel-btn), inset 0 0 0 1px var(--te-line-hard); }
+
+/* With names: wider tiles, text left-aligned, number in front.
+   Without names the narrow number grid stays - then there is nothing to
+   read, and eight columns are better for browsing than three. */
+.mech-wheels--named{ grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr)); }
+.mech-wheels--named .te-btn{ justify-content:flex-start; padding:0 10px; }
+.mech-wheel__nr{ flex:none; min-width:1.5rem; text-align:right; opacity:.55; }
+.mech-wheel__name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Draft code in the modal */
+.mech-draft__code{ margin-top:var(--te-s4); }
+.mech-draft__name{ display:flex; flex-direction:column; gap:var(--te-s2); margin-bottom:var(--te-s4); }
+.mech-draft__code .mech-form__row{ margin-top:var(--te-s2); }

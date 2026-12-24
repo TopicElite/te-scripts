@@ -1,0 +1,8 @@
+@media (max-width:699px){
+  .dc--login{ padding:14px; }
+  .dc-login{ width:100%; max-width:360px; }
+  .dc-side{ padding-bottom:26px; }
+  .dc-chat{ background:var(--dc-bg); }
+  .dc-chat > .ph-back{ margin:8px 0 0 10px; color:var(--dc-text); }
+  .dc-input{ margin:8px 12px 30px; }
+}

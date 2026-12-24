@@ -1,0 +1,49 @@
+{
+    "notify_busy":            "Bitte warte kurz...",
+    "notify_player":          "Fehler: Spieler nicht gefunden.",
+    "notify_invalid":         "Ungueltige Anfrage.",
+    "notify_service":         "Ungueltige Dienstleistung.",
+    "notify_vehicle":         "Fahrzeug nicht gefunden.",
+    "notify_distance":        "Fahrzeug zu weit entfernt.",
+    "notify_notOwned":        "Fahrzeug ist nicht registriert.",
+    "notify_noJob":           "Du hast nicht den passenden Job.",
+    "notify_noItem":          "Du hast das benoetigte Item nicht.",
+    "notify_error":           "Fehler!",
+    "notify_success":         "\"%s\" aufgetragen (bis %s).",
+
+    "notify_start":           "Wachsen begonnen — folge den Markern (X = Abbrechen).",
+    "notify_cancel_moved":    "Fahrzeug wurde bewegt — Vorgang abgebrochen.",
+    "notify_cancel_distance": "Zu weit vom Fahrzeug entfernt — Vorgang abgebrochen.",
+    "notify_cancel_entered":  "Vorgang abgebrochen.",
+    "notify_cancel_vehicle":  "Fahrzeug nicht mehr vorhanden — abgebrochen.",
+    "notify_cancel_manual":   "Vorgang abgebrochen.",
+
+    "progress_step":          "Schritt %d/%d — %s",
+    "press_to_wax":           "[E] %s wachsen",
+    "point_label_bonnet":     "Motorhaube",
+    "point_label_boot":       "Kofferraum",
+    "point_label_left":       "Fahrerseite",
+    "point_label_right":      "Beifahrerseite",
+
+    "menu_main_title":        "Fahrzeugpflege",
+    "menu_wax_title":         "Fahrzeugwachs",
+    "menu_seal_title":        "Lack-Versiegelung",
+    "menu_status_title":      "Schutzstatus — %s",
+    "menu_wax_label":         "Wachs auftragen",
+    "menu_wax_desc":          "Fahrzeug gruendlich reinigen und versiegeln",
+    "menu_seal_label":        "Lack-Versiegelung",
+    "menu_seal_desc":         "Schmutzrate dauerhaft reduzieren (14 Tage)",
+
+    "status_wax_active":      "Wachs: Aktiv",
+    "status_wax_active_desc": "Laeuft ab am %s",
+    "status_wax_inactive":    "Wachs: Nicht aktiv",
+    "status_seal_active":     "Versiegelung: Tier %d — %s",
+    "status_seal_active_desc":"Laeuft ab am %s | Max. Dreck: %.1f / 15",
+    "status_seal_inactive":   "Versiegelung: Nicht aktiv",
+
+    "service_desc_sealant":   "14 Tage | Max. Dreck: %.1f/15",
+    "service_desc_wax":       "%d Tag(e)",
+
+    "target_apply_label":     "Fahrzeugpflege",
+    "target_status_label":    "Schutzstatus pruefen"
+}

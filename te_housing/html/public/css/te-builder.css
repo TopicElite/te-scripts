@@ -1,0 +1,159 @@
+/* ============================================================================
+   te_housing, build mode.
+   Panel, header, list rows, buttons, segmented controls and key chips come from
+   te-ui.css, as do tiles and categories. This file only holds the layout
+   over the game view: the build shelf at the bottom, the bar for the item in
+   hand at the top, and behind them the canvas for the handles.
+   ============================================================================ */
+
+#te-builder {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 99980;
+    display: none;
+    font-family: var(--te-font);
+    font-size: var(--te-t-body);
+    line-height: var(--te-lh-body);
+    color: var(--te-fg);
+    user-select: none;
+}
+#te-builder.is-open { display: block; }
+
+/* The canvas covers the whole view and takes the mouse for the handles. */
+#te-builder .bb-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    outline: none;
+}
+
+/* The build shelf at the bottom edge of the view. */
+#te-builder .bb-deck {
+    position: absolute;
+    left: var(--te-s6);
+    right: var(--te-s6);
+    bottom: var(--te-s6);
+}
+#te-builder .bb-title { white-space: nowrap; }
+#te-builder .bb-deck .te-masthead { gap: var(--te-s5); }
+#te-builder .bb-deck .te-masthead__titles { flex: 0 0 auto; }
+#te-builder .bb-modes { flex-shrink: 0; }
+#te-builder .bb-modes button { white-space: nowrap; }
+#te-builder .bb-search { flex: 0 1 17rem; }
+#te-builder [hidden] { display: none !important; }
+
+#te-builder .bb-cats { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#te-builder .bb-cats::-webkit-scrollbar { display: none; }
+#te-builder .bb-cat { flex-shrink: 0; white-space: nowrap; }
+#te-builder .bb-cat svg { width: 15px; height: 15px; }
+
+/* A row of tiles running horizontally. In the inventory each tile has its button below it. */
+#te-builder .bb-shelf {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 9.5rem;
+    grid-template-rows: 9.25rem;
+    gap: var(--te-s3);
+    padding: var(--te-s3) var(--te-pad-panel) var(--te-s4);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+#te-builder .bb-shelf--pairs { grid-template-rows: 9.25rem auto; row-gap: var(--te-s2); }
+#te-builder .bb-tile {
+    padding: 0;
+    text-align: left;
+    font-family: var(--te-font);
+    color: inherit;
+    cursor: pointer;
+}
+#te-builder .bb-tile:disabled { cursor: not-allowed; }
+#te-builder .bb-tile .te-tile__art { height: 4.5rem; flex-basis: 4.5rem; }
+#te-builder .bb-tile .te-tile__art svg { width: 30px; height: 30px; }
+#te-builder .bb-tile__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.3;
+}
+#te-builder .bb-tile__sell { justify-self: stretch; }
+#te-builder .bb-empty {
+    grid-column: 1 / -1;
+    align-self: center;
+    width: 30rem;
+    font-size: var(--te-t-meta);
+    color: var(--te-fg-3);
+}
+
+#te-builder .bb-foot {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--te-s2) var(--te-s4);
+    padding: 10px var(--te-pad-panel);
+    border-top: 1px solid var(--te-line-soft);
+    background: var(--te-rail);
+    font-size: var(--te-t-meta);
+    color: var(--te-fg-3);
+}
+#te-builder .bb-foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The bar for the item in hand. It only shows and hides. */
+#te-builder .bb-dock {
+    position: absolute;
+    left: 50%;
+    top: var(--te-s6);
+    transform: translateX(-50%);
+    display: none;
+}
+#te-builder .bb-dock.is-open { display: block; }
+#te-builder .bb-dock__row {
+    display: flex;
+    align-items: center;
+    gap: var(--te-s4);
+    padding: var(--te-s3) var(--te-pad-panel);
+}
+#te-builder .bb-dock__name {
+    max-width: 16rem;
+    font-size: var(--te-t-ui);
+    font-weight: var(--te-w-ui);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#te-builder .bb-dock__state { visibility: hidden; }
+#te-builder .bb-dock__state.is-shown { visibility: visible; }
+#te-builder .bb-dock__actions { display: flex; align-items: center; gap: var(--te-s2); }
+#te-builder .bb-dock__keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--te-s2) var(--te-s3);
+    padding: 10px var(--te-pad-panel);
+    border-top: 1px solid var(--te-line-soft);
+    background: var(--te-rail);
+    font-size: var(--te-t-meta);
+    color: var(--te-fg-3);
+}
+#te-builder .bb-dock__keys span { display: inline-flex; align-items: center; gap: 6px; }
+
+#te-builder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#te-builder .te-btn svg { width: 14px; height: 14px; }
+#te-builder .te-field svg { width: 15px; height: 15px; flex-shrink: 0; }
+#te-builder .te-tile__art svg { width: 30px; height: 30px; }

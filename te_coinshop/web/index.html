@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin Shop</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="te-ui/te-ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="te">
+
+<div id="app" class="app" hidden>
+  <section class="shell te-panel" role="dialog" aria-label="Coin Shop" data-i18n-aria="title">
+    <header class="top te-masthead">
+      <span class="te-masthead__scale"></span>
+      <div class="brand">
+        <img class="brand__logo" id="brandlogo" alt="" hidden>
+        <span class="te-mark" id="brandmark" data-icon="coin"></span>
+        <div class="te-masthead__titles"><div class="te-h2" id="brandname">Coin Shop</div><div class="te-masthead__sub" id="brandsub"></div></div>
+      </div>
+      <nav class="cats te-tabs" id="cats" role="tablist"></nav>
+      <div class="te-masthead__right">
+        <button type="button" class="wallet te-btn te-btn--secondary" data-action="wallet" data-i18n-title="topUp">
+          <span class="coin" data-icon="coin"></span>
+          <span class="wallet__amount te-num" id="balance">0</span>
+          <span class="wallet__plus" data-icon="plus"></span>
+        </button>
+        <button type="button" class="te-btn te-btn--ghost te-btn--icon" data-action="close" data-i18n-aria="close"><span data-icon="close"></span></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="stage__show">
+        <div class="stage__grid"></div>
+        <div class="stage__floor"></div>
+        <div class="stage__badges" id="badges"></div>
+        <div class="stage__car" id="carimg"></div>
+        <div class="stage__title">
+          <span class="stage__class te-label" id="vclass"></span>
+          <h1 id="vname"></h1>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="stats" id="stats"></div>
+        <div class="facts" id="facts"></div>
+        <div class="buy">
+          <div class="price">
+            <span class="price__old te-num" id="oldprice"></span>
+            <span class="price__now"><span class="coin coin--lg" data-icon="coin"></span><b class="te-num" id="price">0</b></span>
+            <span class="price__note" id="pricenote"></span>
+          </div>
+          <button type="button" class="te-btn te-btn--secondary te-btn--lg te-btn--block" data-action="testdrive" id="tdbtn"><span data-icon="steering"></span><span id="tdlabel" data-i18n="testdrive">Test drive</span></button>
+          <button type="button" class="te-btn te-btn--primary te-btn--lg te-btn--block" data-action="buy" id="buybtn">Buy</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="strip">
+      <div class="strip__head">
+        <label class="search te-field"><span data-icon="search"></span><input id="search" type="text" data-i18n-placeholder="search" data-i18n-aria="search" autocomplete="off" spellcheck="false"></label>
+        <span class="strip__count te-meta" id="count"></span>
+        <div class="strip__nav">
+          <button type="button" class="te-btn te-btn--secondary te-btn--icon te-btn--sm" data-action="prev" data-i18n-aria="previous"><span data-icon="left"></span></button>
+          <button type="button" class="te-btn te-btn--secondary te-btn--icon te-btn--sm" data-action="next" data-i18n-aria="next"><span data-icon="right"></span></button>
+        </div>
+      </div>
+      <div class="cards" id="cards" role="listbox" data-i18n-aria="vehicles"></div>
+    </footer>
+
+    <div class="sheet te-scrim" id="wallet" hidden>
+      <div class="te-modal sheet__card" role="dialog" aria-modal="true" aria-labelledby="wallet-label">
+        <button type="button" class="te-btn te-btn--ghost te-btn--icon sheet__close" data-action="wallet-close" data-i18n-aria="close"><span data-icon="close"></span></button>
+        <div class="sheet__head">
+          <span class="coin coin--xl" data-icon="coin"></span>
+          <div>
+            <div class="te-label" id="wallet-label" data-i18n="balanceYours">Your balance</div>
+            <div class="sheet__balance te-num" id="balance2">0</div>
+          </div>
+        </div>
+        <div class="te-tabs sheet__tabs" role="tablist">
+          <button type="button" class="te-tab is-active" role="tab" aria-selected="true" data-tab="redeem" data-i18n="tabRedeem">Redeem code</button>
+          <button type="button" class="te-tab" role="tab" aria-selected="false" data-tab="history" data-i18n="tabHistory">History</button>
+        </div>
+        <div class="tabpane" data-pane="redeem">
+          <p class="te-muted muted" id="redeemhelp"></p>
+          <form class="redeem" id="redeemform">
+            <label class="te-field te-field--num redeem__field"><input id="code" type="text" placeholder="…" maxlength="60" autocomplete="off" spellcheck="false" data-i18n-aria="tabRedeem"></label>
+            <button class="te-btn te-btn--primary te-btn--lg" type="submit" id="redeembtn" data-i18n="redeem">Redeem</button>
+          </form>
+          <p class="msg" id="redeemmsg" aria-live="polite"></p>
+          <div class="store" id="store"><span data-i18n="storeHint">Coins are sold in the store:</span> <b class="te-num" id="storeurl"></b></div>
+        </div>
+        <div class="tabpane" data-pane="history" hidden>
+          <div class="history" id="history"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet te-scrim" id="confirm" hidden>
+      <div class="te-modal sheet__card sheet__card--sm" role="dialog" aria-modal="true" aria-labelledby="c-title" aria-describedby="c-desc">
+        <div class="confirm__img" id="c-img"></div>
+        <h2 class="te-h1" id="c-title"></h2>
+        <p class="te-muted muted" id="c-desc"></p>
+        <div class="confirm__sum">
+          <div><span data-i18n="balanceNow">Balance now</span><b class="te-num" id="c-now"></b></div>
+          <div><span data-i18n="price">Price</span><b class="te-num" id="c-price"></b></div>
+          <div class="confirm__after"><span data-i18n="after">After</span><b class="te-num" id="c-after"></b></div>
+        </div>
+        <div class="confirm__btns">
+          <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-action="c-cancel" data-i18n="cancel">Cancel</button>
+          <button type="button" class="te-btn te-btn--primary te-btn--lg" data-action="c-ok" id="c-ok" data-i18n="buyNow">Buy now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="te-toasts toasts" id="toasts" aria-live="polite"></div>
+
+<div class="drive" id="drive" hidden>
+  <span class="te-mark te-mark--accent drive__icon" data-icon="steering"></span>
+  <span class="drive__main"><b data-i18n="testdrive">Test drive</b><span class="te-meta" id="drive-label"></span></span>
+  <span class="drive__time te-num" id="drive-time"></span>
+</div>
+
+<script src="te-ui/te-icons.js"></script>
+<script src="te-ui/te-ui.js"></script>
+<script src="locales.js"></script>
+<script src="shop-model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- Preview of the shop window in a normal browser, with made-up data: open preview.html. URL parameters: lang=de,
+     and the UI theme like te_bridge/ui/preview.html: accent=slate|green|<6 hex digits>, font=fira|dm-sans,
+     corners=sharp|rounded, motion=normal|reduced|off, glow=off|on, surface=opaque|translucent, scale=0.75…1.5,
+     numberLocale=de-DE|… -->
+<!-- bare=1: no Tebex prefix, no delivery garage, no trunk size (texts and tiles without a value). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin Shop preview</title>
+<style>
+html, body{ margin:0; height:100%; background:#1d2622; }
+iframe{ border:0; width:100%; height:100%; display:block; }
+</style>
+</head>
+<body>
+<iframe id="f" src="index.html"></iframe>
+<script>
+const f = document.getElementById('f');
+const bare = new URLSearchParams(location.search).get('bare') === '1';
+f.addEventListener('load', () => {
+  const w = f.contentWindow;
+  w.fetch = async (u, o) => {
+    const n = String(u).split('/').pop();
+    const b = JSON.parse(o && o.body || '{}');
+    const ok = d => new Response(JSON.stringify(d));
+    if (n === 'stats') return ok({ ok: true, speed: 180 + (b.model.length * 9) % 120, accel: .25 + (b.model.length % 5) * .06, brake: .8, traction: 2.6, seats: 4, class: 6 });
+    if (n === 'history') return ok({ ok: true, list: [
+      { delta: 55, balance: 70, reason: 'tebex', ref: 'tbx-1a2b3c4d5e6f', at: Date.now() / 1000 - 3600 },
+      { delta: -40, balance: 15, reason: 'purchase', ref: 'nv4r', at: Date.now() / 1000 - 86400 } ] });
+    if (n === 'redeem') return ok(b.code === 'tbx-test' ? { ok: true, coins: 25, balance: 80 } : { ok: false, error: 'notfound' });
+    if (n === 'buy') return ok({ ok: true, label: 'Fahrzeug', plate: 'AB12CD34', garage: bare ? '' : 'Main garage', balance: 10 });
+    if (n === 'testdrive') return ok({ ok: false, error: 'invehicle' });
+    return ok({ ok: true });
+  };
+  // A generic placeholder picture, no real model or brand.
+  const car = (body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480">
+    <ellipse cx="600" cy="412" rx="540" ry="34" fill="#000" fill-opacity=".45"/>
+    <path d="M90 330 L110 265 Q130 240 200 232 L380 222 Q460 150 560 138 L760 136 Q860 140 930 210 L1040 228 Q1100 238 1110 280 L1115 330 Q1110 352 1080 354 L120 354 Q92 352 90 330 Z" fill="${body}"/>
+    <path d="M410 222 Q480 166 565 158 L640 157 L640 222 Z M660 157 L760 157 Q830 162 888 216 L660 222 Z" fill="#171b20"/>
+    <g fill="#15181c" stroke="#2b3036" stroke-width="6"><circle cx="300" cy="354" r="62"/><circle cx="920" cy="354" r="62"/></g>
+    <g fill="#6d7580"><circle cx="300" cy="354" r="32"/><circle cx="920" cy="354" r="32"/></g></svg>`);
+  const src = [
+    ['Sample SUV', 'samplesuv', 1, '#5b636e'], ['Sample SUV XL', 'samplesuvxl', 1, '#4a5a6e'], ['Sample estate', 'sampleestate', 1, '#6e665b'],
+    ['Sample van', 'samplevan', 1, '#7a7f86'], ['Sample off-roader', 'sampleoffroad', 1, '#56604a'], ['Sample cross', 'samplecross', 1, '#3f4650'],
+    ['Sample pickup', 'samplepickup', 1, '#6b4f45'], ['Sample coupé', 'samplecoupe', 2, '#8a3f3a'], ['Sample cabrio', 'samplecabrio', 2, '#9aa3ad'],
+    ['Sample car GT', 'samplegt', 3, '#2f4e6e'], ['Sample sports', 'samplesports', 3, '#b07a2a'], ['Sample muscle', 'samplemuscle', 3, '#3a3f45'],
+    ['Sample bike', 'samplebike', 4, '#5a6470'], ['Sample racer', 'sampleracer', 4, '#7b2f2f'],
+  ];
+  const items = src.map((s, k) => ({
+    id: k + 1, category: s[2], model: s[1], label: s[0], vtype: 'car',
+    price: 40 + k * 5, discount: k === 1 ? 20 : 0, discountUntil: k === 1 ? Date.now() / 1000 + 86400 * 3 : null,
+    final: k === 1 ? 36 : 40 + k * 5, stock: k === 2 ? 9 : (k === 4 ? 0 : (k === 11 ? 5 : (k === 9 ? 2 : -1))),
+    image: k === 6 ? null : car(s[3]), storage: bare ? 0 : 400, testdrive: true, isNew: k >= 9,
+  }));
+  const q = new URLSearchParams(location.search);
+  const accents = { slate: '#9fb0c6', green: '#56b530' };
+  const theme = {};
+  ['font', 'corners', 'motion', 'glow', 'surface', 'numberLocale'].forEach(k => { if (q.get(k)) theme[k] = q.get(k); });
+  if (q.get('scale')) theme.scale = Number(q.get('scale'));
+  if (q.get('accent')) theme.accent = accents[q.get('accent')] || '#' + q.get('accent').replace(/^#/, '');
+  w.postMessage({ action: 'te:theme', theme }, '*');
+  w.postMessage({ type: 'open', data: { ok: true, balance: 55, test: true, testdrive: 60, garages: bare ? {} : { car: 'Main garage' },
+    storeUrl: 'https://example.tebex.io/', locale: new URLSearchParams(location.search).get('lang') || 'en',
+    brand: { name: 'Coin Shop', subtitle: 'Preview', logo: '' }, tebexPrefix: bare ? '' : 'tbx-',
+    catalog: { categories: [{ id: 3, label: 'Latest drop' }, { id: 4, label: 'Bikes' }, { id: 1, label: 'SUVs' }, { id: 2, label: 'Sports cars' }], items } } }, '*');
+});
+</script>
+</body>
+</html>

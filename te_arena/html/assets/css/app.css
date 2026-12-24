@@ -1,0 +1,61 @@
+/* te_arena: only additions to TE UI 5 (te-ui/, synced from te_bridge/ui). */
+html, body.te{ width:100%; height:100%; overflow:hidden; background:transparent; }
+
+.tea-stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+
+.tea-panel--browser{ width:46rem; max-height:40rem; }
+.tea-panel--room{ width:58rem; max-height:44rem; }
+.tea-panel--results{ width:40rem; max-height:42rem; }
+
+.tea-scroll{ flex:1; min-height:0; overflow:auto; }
+.tea-section{ padding:var(--te-s4) var(--te-pad-panel) var(--te-pad-block); }
+.tea-section + .tea-section{ border-top:1px solid var(--te-line-soft); }
+.tea-section__title{ margin-bottom:var(--te-s3); }
+.tea-foot{ display:flex; justify-content:flex-end; align-items:center; gap:9px;
+  padding:var(--te-s3) var(--te-pad-panel); border-top:1px solid var(--te-line-soft); flex-shrink:0; }
+.tea-foot .te-meta{ margin-right:auto; }
+.tea-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--te-s3) var(--te-s6); }
+.tea-opt{ display:flex; flex-direction:column; gap:6px; }
+.tea-opt .te-segment{ align-self:flex-start; }
+.tea-teams{ display:grid; grid-template-columns:1fr 1fr; flex:1; min-height:0; }
+.tea-teams > * + *{ border-left:1px solid var(--te-line-soft); }
+.tea-team{ display:flex; flex-direction:column; min-height:0; padding:var(--te-s3) var(--te-s3) var(--te-s4); }
+.tea-team__head{ display:flex; align-items:center; gap:9px; padding:0 var(--te-s1) var(--te-s3); }
+.tea-swatch{ width:10px; height:10px; border-radius:var(--te-r-chip); flex-shrink:0; }
+.tea-swatch--red{ background:var(--tea-red); }
+.tea-swatch--blue{ background:var(--tea-blue); }
+.tea-team__head .te-meta{ margin-left:auto; }
+.tea-summary{ display:flex; flex-wrap:wrap; gap:var(--te-s2) var(--te-s5); }
+.tea-inline{ display:flex; gap:9px; align-items:center; }
+.tea-code{ width:9rem; }
+
+/* Team colours are game semantics, not theme: they stay fixed whatever accent the operator picks. */
+:root{ --tea-red:#dc2d23; --tea-blue:#235fe6; --tea-red-text:#ff7a70; --tea-blue-text:#7ea6ff; }
+
+.tea-hud{ position:fixed; inset:0; pointer-events:none; font-family:var(--te-font); color:var(--te-fg); }
+.tea-hud[hidden]{ display:none; }
+.tea-top{ position:absolute; top:2.2vh; left:50%; transform:translateX(-50%); display:flex; align-items:stretch; gap:6px; }
+.tea-chip{ background:var(--te-panel); border:1px solid var(--te-line-soft); border-radius:var(--te-r-btn);
+  padding:6px 12px; display:flex; align-items:center; gap:8px; font-size:var(--te-t-body); }
+.tea-chip--red{ box-shadow:inset 3px 0 0 var(--tea-red); }
+.tea-chip--blue{ box-shadow:inset -3px 0 0 var(--tea-blue); }
+.tea-score{ font-family:var(--te-mono); font-size:1.25rem; font-variant-numeric:tabular-nums; }
+.tea-time{ font-family:var(--te-mono); font-size:1.25rem; min-width:4.2rem; text-align:center; font-variant-numeric:tabular-nums; }
+.tea-bottom{ position:absolute; bottom:3vh; right:2vw; display:flex; gap:6px; }
+.tea-big{ font-family:var(--te-mono); font-size:1.4rem; font-variant-numeric:tabular-nums; }
+.tea-feed{ position:absolute; top:2.2vh; right:1.5vw; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+.tea-feed .tea-chip{ font-size:var(--te-t-meta); padding:4px 10px; transition:opacity var(--te-enter) ease; }
+.tea-name--red{ color:var(--tea-red-text); }
+.tea-name--blue{ color:var(--tea-blue-text); }
+.tea-center{ position:absolute; top:38%; left:50%; transform:translate(-50%, -50%); text-align:center; }
+.tea-count{ font-family:var(--te-font-display); font-weight:600; font-size:5rem; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+.tea-banner{ background:var(--te-panel); border:1px solid var(--te-line-soft); padding:14px 28px; border-radius:var(--te-r-panel); }
+.tea-banner__title{ font-family:var(--te-font-display); font-weight:600; font-size:2rem; }
+.tea-hitmark{ position:absolute; top:50%; left:50%; width:22px; height:22px; transform:translate(-50%, -50%) rotate(45deg); opacity:0;
+  transition:opacity var(--te-fast) ease; }
+.tea-hitmark::before, .tea-hitmark::after{ content:''; position:absolute; background:#fff; }
+.tea-hitmark::before{ left:10px; top:0; width:2px; height:22px; }
+.tea-hitmark::after{ top:10px; left:0; height:2px; width:22px; }
+.tea-hitmark.is-on{ opacity:.9; }
+.tea-hitmark.is-out::before, .tea-hitmark.is-out::after{ background:var(--te-bad); }
+.tea-hint{ position:absolute; bottom:12vh; left:50%; transform:translateX(-50%); }

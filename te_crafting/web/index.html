@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>te_crafting</title>
+  <!-- TE UI 5 from te_bridge/ui (copied by scripts/sync-te-ui.sh) -->
+  <link rel="stylesheet" href="te-ui/te-fonts.css">
+  <link rel="stylesheet" href="te-ui/te-tokens.css">
+  <link rel="stylesheet" href="te-ui/te-ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="te">
+  <div id="app" class="tcr-stage te-hidden">
+    <section class="te-panel tcr-window" role="dialog" aria-labelledby="tcr-title">
+      <header class="te-masthead">
+        <span class="te-masthead__scale"></span>
+        <span class="te-mark" data-icon="wrench"></span>
+        <div class="te-masthead__titles">
+          <div class="te-h2" id="tcr-title"></div>
+          <div class="te-masthead__sub" id="tcr-sub"></div>
+        </div>
+        <div class="te-masthead__right">
+          <div class="te-masthead__ctx"><span class="te-label" data-t="ui.slots"></span><span class="te-masthead__ctx-val te-num" id="tcr-slots"></span></div>
+          <img class="te-logo" data-te-logo alt="" hidden>
+          <button type="button" class="te-btn te-btn--ghost te-btn--icon" id="tcr-close" data-t-attr="aria-label:ui.close"><span data-icon="close"></span></button>
+        </div>
+      </header>
+      <nav class="te-tabs" role="tablist" id="tcr-tabs"></nav>
+      <div class="te-panel__body">
+        <aside class="te-sidebar">
+          <div class="te-field tcr-search"><span data-icon="search"></span><input type="text" id="tcr-search" data-t-attr="placeholder:ui.search;aria-label:ui.search"></div>
+          <div class="te-list tcr-recipes" role="listbox" id="tcr-recipes"></div>
+        </aside>
+        <div class="te-panel__content tcr-detail" id="tcr-detail"></div>
+        <aside class="tcr-queue">
+          <div class="te-sidebar__head"><span class="te-label te-label--caps" data-t="ui.queue"></span></div>
+          <div class="tcr-queue__list" id="tcr-queue"></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script src="te-ui/te-icons.js"></script>
+  <script src="te-ui/te-mesh.js"></script>
+  <script src="te-ui/te-ui.js"></script>
+  <script src="item-picture.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

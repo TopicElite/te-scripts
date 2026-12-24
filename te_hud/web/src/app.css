@@ -1,0 +1,94 @@
+/* ============================================================================
+   te_hud: ONLY resource-specific additions to TE UI 5.
+   No raw colours in components, no redefined system classes.
+   The components themselves are in hud/hud.css and editor/editor.css.
+   ============================================================================ */
+@import './hud/hud.css';
+@import './hud/fonts.css';
+@import './editor/editor.css';
+
+/* ---------------------------------------------------------------------------
+   Base. In game the GTA scene lies behind the NUI: body.te brings
+   background:var(--te-bg) along, and that gives a permanent black screen.
+   For the HUD that would be the whole server.
+   --------------------------------------------------------------------------- */
+html, body.te, #root{ width:100%; height:100%; overflow:hidden; background:transparent; }
+body.te{ margin:0; }
+
+/* ---------------------------------------------------------------------------
+   Tokens of the HUD. What the system does not have is here, with a reason,
+   and nowhere else as a raw value.
+   --------------------------------------------------------------------------- */
+:root{
+  /* Two cool signal tones, so armour and thirst stand apart from rust
+     (health) and ochre (food). The system has no blue tone yet; the values
+     are those of the approved HUD preview. */
+  --hud-steel:#9db4c9;
+  --hud-water:#6fb7c9;
+  /* Stress: a muted ember orange, between rust and ochre. */
+  --hud-ember:#c98a6f;
+  /* Neon colours for the players' colour choice. Deliberately outside the calm
+     ramps of the system: they apply only to HUD displays the player colours
+     themselves, never to menus or dialogs. */
+  --hud-neon-green:#39ff14;
+  --hud-neon-cyan:#00e5ff;
+  --hud-neon-blue:#2979ff;
+  --hud-neon-violet:#b026ff;
+  --hud-neon-pink:#ff2bd6;
+  --hud-neon-red:#ff1744;
+  --hud-neon-orange:#ff6a00;
+  --hud-neon-yellow:#fff01f;
+
+  /* Empty track of rings and bars. chalk-100 at 16 %: equally visible over
+     the scene and over a display surface. */
+  --hud-track:rgba(240,241,239,.16);
+
+  /* Surface of the displays = bark-900, as an RGB triplet, because the player
+     sets the opacity (--hud-a) and Chromium 103 has no color-mix(). */
+  --hud-bg-rgb:19,20,18;
+
+  /* Drop shadow under text and icons. Displays may stand without a surface
+     over a light scene (opacity 0); then it alone carries readability. With
+     offset and blur, no glow. */
+  --hud-shadow:rgba(0,0,0,.75);
+  --hud-shadow-soft:rgba(0,0,0,.6);
+
+  /* Edit mode: outline and grid in chalk-100, muted. Neutral, green stays
+     rationed. */
+  --hud-edit-line:rgba(240,241,239,.5);
+  --hud-grid-line:rgba(240,241,239,.13);
+
+  /* Cinema bars: truly black, like the edge of a film frame. */
+  --hud-cinema:#000;
+}
+
+/* ---------------------------------------------------------------------------
+   Browser preview: a fixed scene behind the HUD, so readability over a
+   light and a dark picture can be checked. Exists only without the game.
+   --------------------------------------------------------------------------- */
+html.is-browser{
+  --mock-sky:linear-gradient(#0e1424 0%, #2a2540 46%, #8a4a3c 62%, #0d0e0d 62.2%, #141513 100%);
+  --mock-bld:#0b0c10;
+  --mock-road:#1b1c1b;
+  --mock-lane:rgba(240,241,239,.35);
+}
+html.is-browser[data-scene="day"]{
+  --mock-sky:linear-gradient(#6fa3cf 0%, #b9d3e4 52%, #e6ecec 62%, #6f7867 62.2%, #586050 100%);
+  --mock-bld:#8d949a;
+  --mock-road:#55585a;
+  --mock-lane:rgba(255,255,255,.8);
+}
+.mock-scene{ position:fixed; inset:0; background:var(--mock-sky); overflow:hidden; }
+.mock-scene i{ position:absolute; bottom:37.8%; background:var(--mock-bld); display:block; }
+.mock-scene__road{ position:absolute; left:0; right:0; bottom:0; height:37.8%; background:var(--mock-road);
+  clip-path:polygon(44% 0, 56% 0, 92% 100%, 8% 100%); }
+.mock-scene__lane{ position:absolute; left:49.6%; width:.8%; bottom:0; height:37.8%; opacity:.7;
+  background:repeating-linear-gradient(var(--mock-lane) 0 26px, transparent 26px 60px); }
+/* Placeholder for the game's minimap: only so you see what takes up the
+   bottom-left corner. GTA draws the real one. */
+.mock-scene__map{ position:absolute; left:calc(100vh / 720 * 24); bottom:calc(100vh / 720 * 24);
+  width:calc(100vh / 720 * 190); height:calc(100vh / 720 * 130); border-radius:10px;
+  background:rgba(var(--hud-bg-rgb), .5); border:1px dashed var(--hud-edit-line);
+  display:grid; place-items:center; color:var(--te-chalk-200); font-size:var(--te-t-meta); }
+.mock-scene__map[data-shape="sharp"]{ border-radius:0; }
+.mock-scene__map[data-shape="round"]{ width:calc(100vh / 720 * 140); height:calc(100vh / 720 * 140); border-radius:50%; }

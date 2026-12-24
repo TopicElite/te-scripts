@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>te_banking</title>
+<link rel="stylesheet" href="te-ui/te-fonts.css">
+<link rel="stylesheet" href="te-ui/te-tokens.css">
+<link rel="stylesheet" href="te-ui/te-ui.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="te bk-body">
+
+<!-- bank window -->
+<div class="bk-stage" id="bank" hidden>
+  <section class="te-panel bk-window" role="dialog" aria-labelledby="bk-title">
+    <header class="te-masthead">
+      <span class="te-mark" data-icon="bank"></span>
+      <div class="te-masthead__titles">
+        <div class="te-h2" id="bk-title"></div>
+        <div class="te-masthead__sub" id="bk-holder"></div>
+      </div>
+      <div class="te-masthead__right">
+        <div class="te-masthead__ctx"><span class="te-label" data-t="cash"></span><span class="te-masthead__ctx-val te-num" id="bk-cash"></span></div>
+        <img class="te-logo" data-te-logo alt="" hidden>
+        <button type="button" class="te-btn te-btn--ghost te-btn--icon" data-act="close" data-t-attr="aria-label:close"><span data-icon="close"></span></button>
+      </div>
+    </header>
+    <div class="te-panel__body bk-body-grid">
+      <aside class="te-sidebar bk-side">
+        <div class="te-sidebar__head"><span class="te-label te-label--caps" data-t="accounts"></span></div>
+        <div class="te-list" role="listbox" id="bk-accounts" data-t-attr="aria-label:accounts"></div>
+        <button type="button" class="te-btn te-btn--secondary te-btn--sm te-btn--block" data-act="shared-create"><span data-icon="plus"></span><span data-t="shared_create"></span></button>
+        <div class="te-divider"></div>
+        <div class="te-sidebar__head"><span class="te-label te-label--caps" data-t="recent"></span></div>
+        <div id="bk-recent" class="bk-recent"></div>
+      </aside>
+      <main class="bk-main">
+        <div class="te-tabs" role="tablist" id="bk-tabs">
+          <button type="button" class="te-tab" role="tab" data-tab="overview" data-t="tab_overview"></button>
+          <button type="button" class="te-tab" role="tab" data-tab="history" data-t="tab_history"></button>
+          <button type="button" class="te-tab" role="tab" data-tab="transfer" data-t="tab_transfer"></button>
+          <button type="button" class="te-tab" role="tab" data-tab="invoices"><span data-t="tab_invoices"></span><span class="te-tab__count" id="bk-open-count" hidden></span></button>
+          <button type="button" class="te-tab" role="tab" data-tab="orders" data-t="tab_orders"></button>
+          <button type="button" class="te-tab" role="tab" data-tab="settings" data-t="tab_settings"></button>
+          <button type="button" class="te-tab" role="tab" data-tab="garnish" data-t="tab_garnish" hidden id="bk-tab-garnish"></button>
+        </div>
+        <div class="bk-content" id="bk-content"></div>
+      </main>
+    </div>
+    <div class="te-toasts" id="bk-toasts" aria-live="polite"></div>
+    <div class="te-scrim" id="bk-modal" hidden></div>
+  </section>
+</div>
+
+<!-- ATM keypad -->
+<div class="bk-stage" id="keypad" hidden>
+  <section class="te-panel bk-keypad" role="dialog" aria-labelledby="kp-title">
+    <header class="te-masthead">
+      <span class="te-mark" data-icon="card"></span>
+      <div class="te-masthead__titles"><div class="te-h2" id="kp-title" data-t="pin_title"></div><div class="te-masthead__sub" data-t="pin_sub"></div></div>
+      <div class="te-masthead__right"><button type="button" class="te-btn te-btn--ghost te-btn--icon" data-kp="close" data-t-attr="aria-label:close"><span data-icon="close"></span></button></div>
+    </header>
+    <div class="te-pad">
+      <div class="bk-pin te-num" id="kp-display" aria-live="polite"></div>
+      <div class="te-field-error" id="kp-error" hidden></div>
+      <div class="bk-keys">
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="1">1</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="2">2</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="3">3</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="4">4</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="5">5</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="6">6</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="7">7</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="8">8</button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="9">9</button>
+        <button type="button" class="te-btn te-btn--ghost te-btn--lg" data-kp="clear" data-t="pin_clear"></button>
+        <button type="button" class="te-btn te-btn--secondary te-btn--lg" data-key="0">0</button>
+        <button type="button" class="te-btn te-btn--ghost te-btn--lg" data-kp="back" data-t-attr="aria-label:pin_back"><span data-icon="left"></span></button>
+      </div>
+      <button type="button" class="te-btn te-btn--primary te-btn--lg te-btn--block" data-kp="enter" data-t="pin_open"></button>
+    </div>
+  </section>
+</div>
+
+<script src="te-ui/te-icons.js"></script>
+<script src="te-ui/te-mesh.js"></script>
+<script src="te-ui/te-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

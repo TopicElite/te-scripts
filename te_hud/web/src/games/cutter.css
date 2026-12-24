@@ -1,0 +1,80 @@
+/* ---------------------------------------------------- Cutting the grille (cutter)
+   At the top the grille of bars, below it the rail with the weak spot and the
+   blade. The blade only moves through transform; its width is the whole rail,
+   the visible line sits at its left edge. */
+
+.gm-root .bg-cutter {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 1.1rem;
+    width: 100%;
+    height: 6.5rem;
+    padding: var(--te-s3) var(--te-s6);
+    border-radius: var(--te-r-ctrl);
+    background: var(--te-sunk);
+    box-shadow: var(--te-shadow-sunk), inset 0 0 0 1px var(--te-line);
+}
+
+.gm-root .bg-cutter__rod {
+    position: relative;
+    width: 7px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(240, 241, 239, .22), rgba(240, 241, 239, .45) 45%, rgba(240, 241, 239, .18));
+    transition: opacity var(--te-base) ease, transform var(--te-base) var(--te-ease-out);
+}
+.gm-root .bg-cutter__rod.is-next { box-shadow: 0 0 0 1px var(--te-fg-3); }
+/* Cut: the bar is open in the middle and sags a little. */
+.gm-root .bg-cutter__rod.is-cut {
+    opacity: .28;
+    transform: translateY(6px);
+}
+.gm-root .bg-cutter__rod.is-cut::after {
+    content: '';
+    position: absolute;
+    top: 46%;
+    left: -2px;
+    right: -2px;
+    height: 8%;
+    background: var(--te-sunk);
+}
+
+.gm-root .bg-cutter__rail {
+    position: relative;
+    width: 100%;
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--te-gauge-track);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
+    cursor: pointer;
+}
+
+.gm-root .bg-cutter__spot {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(240, 241, 239, .18);
+    box-shadow: inset 0 0 0 1px rgba(240, 241, 239, .35);
+}
+
+.gm-root .bg-cutter__blade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    will-change: transform;
+}
+.gm-root .bg-cutter__blade::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: -1.5px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--te-fg);
+    box-shadow: 0 0 8px rgba(240, 241, 239, .5);
+}

@@ -1,0 +1,52 @@
+/* Layout of the price catalogue menu only; every colour, font and component comes from te-ui/. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+.ec-stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.ec-window { width: min(calc(1180 * var(--te-px)), 94vw); height: min(calc(760 * var(--te-px)), 90vh); display: flex; flex-direction: column; }
+/* inside te_staff's menu the root size is fixed like te_staff's own: its zoom scales the frame, a root that also
+   followed the frame width or the operator scale would scale twice (docs/bridge-api.md#admin-tools-page) */
+html.te-embedded { font-size: 16px; --te-px: 1px; }
+/* inside te_staff's menu: the frame is the window, so no own frame, title bar or close button */
+.is-embedded .ec-stage { display: flex; }
+.is-embedded .ec-window { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.is-embedded .ec-window > .te-masthead { display: none; }
+.ec-tabs { padding: 0 var(--te-s4); }
+.ec-main { padding: var(--te-s4); gap: var(--te-s3); min-width: 0; }
+.ec-toolbar { display: flex; gap: var(--te-s3); align-items: flex-end; flex-wrap: wrap; }
+.ec-search { flex: 1; min-width: calc(220 * var(--te-px)); display: flex; align-items: center; gap: var(--te-s2); }
+.ec-search input { flex: 1; background: none; border: none; color: var(--te-fg); font: inherit; outline: none; }
+.ec-select { display: flex; flex-direction: column; gap: var(--te-s1); }
+.ec-select select, .ec-input input, .ec-input textarea { background: var(--te-sunk); color: var(--te-fg);
+  border: 1px solid var(--te-line); font: inherit; padding: var(--te-s2); outline: none; }
+.ec-select select { height: var(--te-h-btn-sm); padding: 0 var(--te-s2); max-width: calc(180 * var(--te-px)); }
+.ec-select select:focus, .ec-input input:focus, .ec-input textarea:focus { border-color: var(--te-accent); }
+.ec-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--te-s1); }
+.ec-row { display: grid; grid-template-columns: 1fr auto calc(120 * var(--te-px)); align-items: center; gap: var(--te-s3); text-align: left;
+  padding: var(--te-s2) var(--te-s3); background: var(--te-panel-2); border: 1px solid var(--te-line-soft);
+  color: var(--te-fg-2); font: inherit; cursor: pointer; }
+.ec-row:hover, .ec-row:focus-visible { border-color: var(--te-line); outline: none; }
+.ec-row.is-active { border-color: var(--te-accent); }
+.ec-row__main { min-width: 0; }
+.ec-row__key { color: var(--te-fg); font-family: var(--te-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec-row__value { text-align: right; color: var(--te-fg); }
+.ec-side { width: calc(340 * var(--te-px)); flex-shrink: 0; display: flex; flex-direction: column; gap: var(--te-s3);
+  padding: var(--te-s4); background: var(--te-rail); border-left: 1px solid var(--te-line-soft); min-height: 0; }
+.ec-editor { display: flex; flex-direction: column; gap: var(--te-s3); flex: 1; min-height: 0; }
+.ec-ed-body { display: flex; flex-direction: column; gap: var(--te-s3); flex: 1; min-height: 0; overflow-y: auto; }
+/* The buttons hang on the lower edge and the message has its two lines from the start: a message or the reset
+   button appearing never moves a button under the pointer. */
+.ec-ed-foot { display: flex; flex-direction: column; gap: var(--te-s3); flex-shrink: 0; }
+.ec-ed-key { color: var(--te-fg); font-family: var(--te-mono); word-break: break-all; }
+.ec-facts { display: flex; flex-direction: column; gap: var(--te-s1); }
+.ec-fact { display: flex; justify-content: space-between; gap: var(--te-s2); border-bottom: 1px solid var(--te-line-soft);
+  padding: var(--te-s1) 0; }
+.ec-input { display: flex; flex-direction: column; gap: var(--te-s1); }
+.ec-input textarea { resize: vertical; min-height: calc(64 * var(--te-px)); }
+.ec-changes { display: flex; flex-direction: column; gap: var(--te-s1); max-height: calc(260 * var(--te-px)); overflow-y: auto; }
+.ec-change { display: flex; justify-content: space-between; gap: var(--te-s2); color: var(--te-fg-2);
+  border-bottom: 1px solid var(--te-line-soft); padding: var(--te-s1) 0; }
+.ec-error { color: var(--te-bad-text); line-height: 1.4; min-height: 2.8em; display: flex; align-items: flex-end; }
+.ec-confirm__btns { display: grid; grid-template-columns: auto 1fr; gap: var(--te-s3); }
+@media (max-height: 760px) {
+  .ec-side, .ec-editor, .ec-ed-body, .ec-ed-foot { gap: var(--te-s2); }
+  .ec-input textarea { min-height: calc(44 * var(--te-px)); height: calc(44 * var(--te-px)); }
+}

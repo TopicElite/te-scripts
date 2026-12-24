@@ -1,0 +1,123 @@
+name: CI
+
+# Checks for every push and pull request: luacheck over all resources, text encoding, te_bridge_min, the built web UIs
+# against their sources, and the Lua tests in src/test/lua/ against te_bridge. te_bridge lives in
+# TopicElite/te-admin-panel; the tests use the te_bridge archive of the release that the resources ask for (highest `te_bridge_min` in their fxmanifest.lua, without one the latest
+# release). As long as no such release can be downloaded, the tests are skipped with a warning instead of failing.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BRIDGE_REPO: TopicElite/te-admin-panel
+
+jobs:
+  lua:
+    name: Lua
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Static check of the resources (.luacheckrc in the repository root). FiveM itself does not run in the CI.
+      - name: luacheck
+        run: docker run --rm -v "$GITHUB_WORKSPACE":/code -w /code pipelinecomponents/luacheck:latest luacheck .
+
+      # Text saved twice as UTF-8 (read as Latin-1/CP1252 and stored again: `Ã¼` instead of `ü`).
+      - name: Text encoding
+        run: |
+          if git grep -n -I -E 'Ã¤|Ã¶|Ã¼|Ã„|Ã–|Ãœ|ÃŸ|Ã©|â€|â‰' -- ':(glob)te_*/**'; then
+            echo "::error::Text saved with the wrong encoding (see above)"; exit 1
+          fi
+
+      # Every resource that uses te_bridge names its oldest te_bridge (te_bridge_min 'X.Y.Z'); the release stops
+      # without it, this step finds it on every push and pull request (scripts/ci/check-bridge-min.sh).
+      - name: te_bridge_min
+        run: scripts/ci/check-bridge-min.sh
+
+      # Globs of te_update_keep (files a one-click update of the panel never overwrites), scripts/ci/check-update-keep.sh.
+      - name: te_update_keep
+        run: scripts/ci/check-update-keep.sh
+
+      # te_staff is never a requirement: no manifest depends on it, no resource calls its exports directly
+      # (scripts/ci/check-staff-optional.sh).
+      - name: te_staff optional
+        run: scripts/ci/check-staff-optional.sh
+
+      # Code comments in English only (language files excepted); before te_bridge is unpacked, so only this
+      # repository's files are read (scripts/ci/check-comment-language.mjs).
+      - name: Comment language
+        run: node scripts/ci/check-comment-language.mjs
+
+      # After luacheck: te_bridge is only unpacked for the tests, it is not checked here.
+      - name: Fetch te_bridge
+        id: bridge
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          min=$(sed -n -E "s/^[[:space:]]*te_bridge_min[[:space:]]*[\"']([^\"']+)[\"'].*/\1/p" te_*/fxmanifest.lua | sort -V | tail -n 1)
+          if [ -n "$min" ]; then
+            tag="v$min"
+          else
+            tag=$(gh release view -R "$BRIDGE_REPO" --json tagName -q .tagName)
+          fi
+          echo "te_bridge of $BRIDGE_REPO release $tag"
+          gh release download "$tag" -R "$BRIDGE_REPO" -p 'te_bridge-*.zip' -p 'te_bridge-*.zip.sha256' -D "$RUNNER_TEMP/bridge"
+          (cd "$RUNNER_TEMP/bridge" && sha256sum -c te_bridge-*.zip.sha256)
+          unzip -q "$RUNNER_TEMP"/bridge/te_bridge-*.zip -d "$GITHUB_WORKSPACE"
+          test -f te_bridge/fxmanifest.lua
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # Lua tests without FiveM: the lua5.3 of the luacheck image, one run per file.
+      - name: Lua tests
+        if: steps.bridge.outcome == 'success'
+        run: |
+          shopt -s nullglob
+          for f in src/test/lua/*_test.lua; do
+            docker run --rm -v "$GITHUB_WORKSPACE":/code -w /code --entrypoint lua5.3 pipelinecomponents/luacheck:latest "$f"
+          done
+
+      - name: Lua tests skipped
+        if: steps.bridge.outcome != 'success'
+        run: echo "::warning::No te_bridge release of $BRIDGE_REPO could be downloaded, the Lua tests did not run."
+
+  # Which resources changed since their last release <resource>-vX.Y.Z and what their version says: a list in the
+  # summary of the run, the hint which resources to release next. Never fails; the release itself checks
+  # (scripts/ci/resource-versions.sh --check in release.yml).
+  versions:
+    name: Versions
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # the release tags
+      - name: Changed since the last release
+        run: |
+          {
+            echo '### Resources since their last release'
+            echo
+            echo '```'
+            scripts/ci/resource-versions.sh scripts || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  nui:
+    name: NUI builds
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The built web UIs (Vite/Vue) stay committed, since server owners install without Node. Every one is built again
+      # in a fixed Node container and must equal the committed files (scripts/ci/check-nui-builds.sh).
+      - name: Built UIs equal their sources
+        run: scripts/ci/check-nui-builds.sh
